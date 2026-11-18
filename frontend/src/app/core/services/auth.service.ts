@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { SessionStore } from './session.store';
 import { UserService } from './user.service';
 import { IUser } from '../models/user.model';
 
@@ -9,7 +8,6 @@ import { IUser } from '../models/user.model';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly users = inject(UserService);
-  private readonly session = inject(SessionStore);
 
   async login(email: string, password: string): Promise<void> {
     await firstValueFrom(
@@ -40,7 +38,7 @@ export class AuthService {
         { responseType: 'text' },
       ),
     );
-    this.session.user.set(null);
+    this.users.clearUser();
   }
 
   forgotPassword(email: string) {

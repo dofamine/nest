@@ -5,8 +5,9 @@ import { UserService } from '../services/user.service';
 export const authGuard: CanActivateChildFn = async () => {
   const users = inject(UserService);
   const router = inject(Router);
+
   try {
-    return (users.user() ?? (await users.loadUser()))
+    return (users.currentUser() ?? (await users.loadUser()))
       ? true
       : router.createUrlTree(['/login']);
   } catch {

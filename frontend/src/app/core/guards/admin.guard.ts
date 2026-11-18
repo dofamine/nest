@@ -1,13 +1,14 @@
 import { EUserRole } from '../models/user.model';
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
-import { SessionStore } from '../services/session.store';
+import { UserService } from '../services/user.service';
 
 // Runs after the private parent has restored the session with authGuard.
 export const adminGuard: CanActivateFn = () => {
-  const session = inject(SessionStore);
+  const users = inject(UserService);
   const router = inject(Router);
-  return session.user()?.role === EUserRole.admin
+
+  return users.currentUser()?.role === EUserRole.admin
     ? true
     : router.createUrlTree(['/']);
 };

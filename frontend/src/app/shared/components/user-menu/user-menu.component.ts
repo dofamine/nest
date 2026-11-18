@@ -20,7 +20,7 @@ export class UserMenuComponent {
     {
       label: 'My profile',
       icon: 'pi pi-user',
-      routerLink: ['/profile', this.users.user()?.id],
+      routerLink: ['/profile', this.users.currentUser()?.id],
       disabled: this.loading(),
     },
     { separator: true },

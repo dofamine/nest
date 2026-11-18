@@ -8,7 +8,7 @@ export const profileGuard: CanActivateFn = async (route) => {
   const router = inject(Router);
 
   try {
-    const user = users.user() ?? (await users.loadUser());
+    const user = users.currentUser() ?? (await users.loadUser());
     if (!user) return router.createUrlTree(['/login']);
 
     return user.id === route.paramMap.get('userId') ||

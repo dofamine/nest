@@ -1,7 +1,7 @@
 import { EUserRole } from '../../../core/models/user.model';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SessionStore } from '../../../core/services/session.store';
+import { UserService } from '../../../core/services/user.service';
 
 @Component({
   selector: 'app-main-nav',
@@ -16,7 +16,7 @@ import { SessionStore } from '../../../core/services/session.store';
         ariaCurrentWhenActive="page"
         ><i class="pi pi-home" aria-hidden="true"></i> Dashboard</a
       >
-      @if (session.user()?.role === EUserRole.admin) {
+      @if (users.currentUser()?.role === EUserRole.admin) {
         <a
           routerLink="/users"
           routerLinkActive="active"
@@ -36,5 +36,5 @@ import { SessionStore } from '../../../core/services/session.store';
 export class MainNavComponent {
   protected readonly EUserRole = EUserRole;
 
-  constructor(readonly session: SessionStore) {}
+  constructor(readonly users: UserService) {}
 }

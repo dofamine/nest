@@ -70,7 +70,7 @@ export class UsersPage implements OnInit {
     private readonly formBuilder: NonNullableFormBuilder,
     private readonly userService: UserService,
   ) {
-    this.currentUser = this.userService.user;
+    this.currentUser = this.userService.currentUser;
     this.filtersForm = this.initializeUserFilters();
   }
 

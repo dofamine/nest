@@ -1,20 +1,20 @@
 <header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Logo Portal home"
-    ><span class="brand-mark" aria-hidden="true">L</span> Logo Portal</a
+  <a aria-label="Logo Portal home" class="brand" routerLink="/"
+  ><span aria-hidden="true" class="brand-mark">L</span> Logo Portal</a
   >
   <div class="header-actions">
     <p-button
       (onClick)="theme.toggleTheme()"
-      [icon]="theme.dark() ? 'pi pi-sun' : 'pi pi-moon'"
       [ariaLabel]="
         theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'
       "
-      [title]="theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'"
-      [text]="true"
+      [icon]="theme.dark() ? 'pi pi-sun' : 'pi pi-moon'"
       [rounded]="true"
+      [text]="true"
+      [title]="theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'"
       severity="secondary"
     />
-    @defer (when session.user()) {
+    @defer (when users.currentUser()) {
       <app-user-menu />
     } @placeholder {
       <span class="header-caption">Your team. One workspace.</span>

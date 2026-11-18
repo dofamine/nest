@@ -1,19 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { SessionStore } from './session.store';
 import { IProfileData, IUserProfile } from '../models/profile.model';
 import { IUser, UserModel } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  readonly user;
+  private readonly _currentUser = signal<IUser | null>(null);
+  readonly currentUser = this._currentUser.asReadonly();
 
-  constructor(
-    private readonly http: HttpClient,
-    private readonly session: SessionStore,
-  ) {
-    this.user = this.session.user.asReadonly();
+  constructor(private readonly http: HttpClient) {}
+
+  clearUser(): void {
+    this._currentUser.set(null);
   }
 
   getProfile(userId: string): Promise<IUserProfile> {
@@ -35,7 +34,7 @@ export class UserService {
       ),
     );
 
-    if (this.user()?.id === profile.id) this.session.user.set(profile);
+    if (this.currentUser()?.id === profile.id) this._currentUser.set(profile);
 
     return profile;
   }
@@ -43,10 +42,10 @@ export class UserService {
   async loadUser(): Promise<IUser | null> {
     try {
       const user = await firstValueFrom(this.http.get<IUser>('/user/@me'));
-      this.session.user.set(new UserModel(user));
+      this._currentUser.set(new UserModel(user));
       return user;
     } catch (error) {
-      this.session.user.set(null);
+      this.clearUser();
       if (error instanceof HttpErrorResponse && error.status === 401)
         return null;
       throw error;

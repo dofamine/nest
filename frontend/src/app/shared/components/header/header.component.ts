@@ -2,7 +2,7 @@ import { ButtonModule } from 'primeng/button';
 import { ThemeService } from '../../../core/services/theme.service';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SessionStore } from '../../../core/services/session.store';
+import { UserService } from '../../../core/services/user.service';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 
 @Component({
@@ -12,7 +12,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
 })
 export class HeaderComponent {
   constructor(
-    readonly session: SessionStore,
+    readonly users: UserService,
     readonly theme: ThemeService,
   ) {}
 }
