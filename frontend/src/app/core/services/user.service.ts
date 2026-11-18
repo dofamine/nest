@@ -1,8 +1,9 @@
 import { Injectable, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { IProfileData, IUserProfile } from '../models/profile.model';
 import { IUser, UserModel } from '../models/user.model';
+import { isInvalidSession } from '../utils/is-invalid-session';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -45,9 +46,10 @@ export class UserService {
       this._currentUser.set(new UserModel(user));
       return user;
     } catch (error) {
-      this.clearUser();
-      if (error instanceof HttpErrorResponse && error.status === 401)
+      if (isInvalidSession(error)) {
+        this.clearUser();
         return null;
+      }
       throw error;
     }
   }

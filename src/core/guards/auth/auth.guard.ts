@@ -2,11 +2,11 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../decorators/public.decorator.js';
 import { AuthService } from '../../services/auth/auth.service.js';
+import { InvalidSessionException } from '../../exceptions/invalid-session.exception.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -31,7 +31,7 @@ export class AuthGuard implements CanActivate {
     const user = await this.authService.getSessionUser(request, response);
 
     if (!user) {
-      throw new UnauthorizedException('Session is invalid or expired');
+      throw new InvalidSessionException();
     }
 
     request.user = user;

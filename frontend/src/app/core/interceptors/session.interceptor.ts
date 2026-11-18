@@ -1,26 +1,18 @@
 import { inject } from '@angular/core';
-import { HttpErrorResponse, type HttpInterceptorFn, } from '@angular/common/http';
+import { type HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { UserService } from '../services/user.service';
+import { isInvalidSession } from '../utils/is-invalid-session';
 
 /** Expired sessions on protected requests return the user to sign in. */
 export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   const users = inject(UserService);
   const router = inject(Router);
-  const protectedRequest = [
-    '/user/@me',
-    '/user/invite',
-    '/user/logout-all',
-  ].includes(request.url);
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      if (
-        protectedRequest &&
-        error instanceof HttpErrorResponse &&
-        error.status === 401
-      ) {
+      if (isInvalidSession(error)) {
         const wasSignedIn = users.currentUser() !== null;
         users.clearUser();
 

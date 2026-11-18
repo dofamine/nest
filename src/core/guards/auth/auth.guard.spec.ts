@@ -53,6 +53,13 @@ describe('AuthGuard', () => {
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+    await expect(guard.canActivate(context)).rejects.toMatchObject({
+      response: {
+        statusCode: 401,
+        code: 'SESSION_INVALID',
+        message: 'Session is invalid or expired',
+      },
+    });
   });
 
   it('attaches the authenticated user to the request', async () => {

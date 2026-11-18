@@ -39,10 +39,22 @@ describe('frontend access boundaries', () => {
 
     await users.loadUser();
     get.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 401 })),
+      throwError(() => new HttpErrorResponse({ status: 401, error: { code: 'SESSION_INVALID' } })),
     );
     expect(await users.loadUser()).toBeNull();
     expect(users.currentUser()).toBeNull();
+  });
+
+  it.each([401, 500, 0])('preserves the current user on unrelated session lookup errors (%s)', async (status) => {
+    const get = vi.fn().mockReturnValue(of({ id: 'user-1' }));
+    const users = new UserService({ get } as unknown as HttpClient);
+    await users.loadUser();
+    const currentUser = users.currentUser();
+    const error = new HttpErrorResponse({ status });
+    get.mockReturnValue(throwError(() => error));
+
+    await expect(users.loadUser()).rejects.toBe(error);
+    expect(users.currentUser()).toBe(currentUser);
   });
 
   it.each(['admin', 'therapist', null])(
@@ -53,7 +65,7 @@ describe('frontend access boundaries', () => {
         [
           {
             provide: UserService,
-            useValue: { user: () => (role ? { role } : null) },
+            useValue: { currentUser: () => (role ? { role } : null) },
           },
           { provide: Router, useValue: { createUrlTree } },
         ],
@@ -100,7 +112,7 @@ describe('frontend access boundaries', () => {
           {
             provide: UserService,
             useValue: {
-              user: () => (state === 'cached' ? user : null),
+              currentUser: () => (state === 'cached' ? user : null),
               loadUser,
             },
           },
@@ -130,7 +142,7 @@ describe('frontend access boundaries', () => {
       const loadUser = vi.fn().mockResolvedValue(signedIn ? user : null);
       const injector = createEnvironmentInjector(
         [
-          { provide: UserService, useValue: { user: () => null, loadUser } },
+          { provide: UserService, useValue: { currentUser: () => null, loadUser } },
           {
             provide: Router,
             useValue: { createUrlTree: () => 'login-redirect' },
@@ -151,12 +163,15 @@ describe('frontend access boundaries', () => {
   );
 
   it.each([
-    ['/user/invite', 401, true],
-    ['/user/login', 401, false],
-    ['/user/invite', 403, false],
+    ['/user/invite', 401, 'SESSION_INVALID', true],
+    ['/user/user-1/profile', 401, 'SESSION_INVALID', true],
+    ['/admin/users', 401, 'SESSION_INVALID', true],
+    ['/user/login', 401, 'INVALID_CREDENTIALS', false],
+    ['/user/invite', 401, undefined, false],
+    ['/user/invite', 403, 'SESSION_INVALID', false],
   ])(
     'handles %s status %s without confusing authentication and authorization',
-    async (url, status, shouldRedirect) => {
+    async (url, status, code, shouldRedirect) => {
       const user = signal<unknown>({ id: 'user-1' });
       const navigate = vi.fn().mockResolvedValue(true);
       const injector = createEnvironmentInjector(
@@ -164,7 +179,7 @@ describe('frontend access boundaries', () => {
           {
             provide: UserService,
             useValue: {
-              user: user.asReadonly(),
+              currentUser: user.asReadonly(),
               clearUser: () => user.set(null),
             },
           },
@@ -172,7 +187,7 @@ describe('frontend access boundaries', () => {
         ],
         null as unknown as EnvironmentInjector,
       );
-      const error = new HttpErrorResponse({ status });
+      const error = new HttpErrorResponse({ status, error: { code } });
       try {
         const response = runInInjectionContext(injector, () =>
           sessionInterceptor(new HttpRequest('GET', url), () =>
