@@ -7,7 +7,9 @@ export interface IUser {
   createdAt: string | null;
   lastActiveAt: string | null;
   deactivatedAt: string | null;
+  updatedAt: string | null;
 }
+
 export enum EUserStatus {
   active = 'active',
   deactivated = 'deactivated',
@@ -28,6 +30,7 @@ export class UserModel implements IUser {
   createdAt: string | null = null;
   lastActiveAt: string | null = null;
   deactivatedAt: string | null = null;
+  updatedAt: string | null = null;
 
   constructor(props?: Partial<IUser>) {
     if (props) {
@@ -43,6 +46,7 @@ export class UserModel implements IUser {
       this.createdAt = props.createdAt ?? this.createdAt;
       this.lastActiveAt = props.lastActiveAt ?? this.lastActiveAt;
       this.deactivatedAt = props.deactivatedAt ?? this.deactivatedAt;
+      this.updatedAt = props.updatedAt ?? this.updatedAt;
     }
   }
 }

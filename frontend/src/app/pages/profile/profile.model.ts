@@ -1,0 +1,18 @@
+import { FormControl } from '@angular/forms';
+import { IProfileData } from '../../core/models/profile.model';
+
+export interface IProfileForm {
+  name: FormControl<string>;
+  surname: FormControl<string>;
+  profession: FormControl<string>;
+  aboutMe: FormControl<string>;
+  phoneNumber: FormControl<string>;
+  birthday: FormControl<string>;
+}
+
+export interface IProfileField {
+  key: keyof IProfileData;
+  label: string;
+  type: 'text' | 'textarea' | 'tel' | 'birthday';
+  maxLength: number;
+}

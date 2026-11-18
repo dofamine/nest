@@ -1,4 +1,4 @@
-import { EUserRole, type IUser } from '../../../../core/models/user';
+import { EUserRole, type IUser } from '../../../../core/models/user.model';
 
 export type TUserAction =
   'changeRole' | 'deleteUser' | 'deactivate' | 'activate' | 'deleteInvitation';

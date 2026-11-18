@@ -4,9 +4,12 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -18,6 +21,8 @@ import { SessionService } from '../../core/configs/session/session.service.js';
 import { Public } from '../../core/decorators/public.decorator.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ProfileGuard } from '../../core/guards/profile/profile.guard.js';
 
 @Controller('user')
 export class UserController {
@@ -73,6 +78,21 @@ export class UserController {
   @Get('@me')
   getMe(@SessionUser() user: TSessionUser) {
     return user;
+  }
+
+  @Get(':userId/profile')
+  @UseGuards(ProfileGuard)
+  getProfile(@Param('userId') userId: string) {
+    return this.userService.getProfile(userId);
+  }
+
+  @Patch(':userId/profile')
+  @UseGuards(ProfileGuard)
+  updateProfile(
+    @Param('userId') userId: string,
+    @Body() payload: UpdateProfileDto,
+  ) {
+    return this.userService.updateProfile(userId, payload);
   }
 
   @Public()

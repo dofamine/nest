@@ -3,7 +3,7 @@ import { Component, input, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import type { IUser } from '../../../../core/models/user';
+import type { IUser } from '../../../../core/models/user.model';
 import { AdminService } from '../../../../core/services/admin.service';
 import { errorMessage } from '../../../../core/utils/error-message';
 

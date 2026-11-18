@@ -1,84 +1,177 @@
-<section aria-labelledby="profile-title">
-  <div class="page-heading">
-    <div>
-      <span class="eyebrow">YOUR ACCOUNT</span>
-      <h1 id="profile-title">My profile<span class="accent">.</span></h1>
-      <p class="muted">Your account information. These fields are read-only.</p>
-    </div>
-  </div>
-  @if (loading()) {
-  <p role="status">Loading your profile…</p>
-  } @if (!loading() && users.user()) {
-  <p-card>
-    <form
-      [formGroup]="form"
-      class="profile-form"
-      aria-label="Read-only profile"
-      (submit)="$event.preventDefault()"
-    >
-      <div class="form-field">
-        <label for="profile-id">User ID</label
-        ><input
-          pInputText
-          id="profile-id"
-          formControlName="id"
-          readonly
-          [fluid]="true"
-        />
+<section aria-labelledby="profile-title" class="profile-panel">
+  <header>
+    <span class="eyebrow">ACCOUNT</span>
+    <h1 id="profile-title">Profile<span class="accent">.</span></h1>
+    <p class="muted">Select a field to edit it, then save your changes.</p>
+  </header>
+  @if (profile(); as user) {
+    <dl aria-label="Account information" class="profile-info">
+      <div>
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
       </div>
-      <div class="form-field">
-        <label for="profile-name">Name</label
-        ><input
-          pInputText
-          id="profile-name"
-          formControlName="name"
-          placeholder="Not provided"
-          readonly
-          [fluid]="true"
-        />
+      <div>
+        <dt>Role</dt>
+        <dd>{{ user.role }}</dd>
       </div>
-      <div class="form-field">
-        <label for="profile-email">Email address</label
-        ><input
-          pInputText
-          id="profile-email"
-          type="email"
-          formControlName="email"
-          readonly
-          [fluid]="true"
-        />
+      <div>
+        <dt>User ID</dt>
+        <dd>{{ user.id }}</dd>
       </div>
-      <div class="form-field">
-        <label for="profile-role">Role</label
-        ><input
-          pInputText
-          id="profile-role"
-          formControlName="role"
-          readonly
-          [fluid]="true"
-        />
+      <div>
+        <dt>User since</dt>
+        <dd>{{ (user.createdAt | date: 'mediumDate') || '—' }}</dd>
       </div>
-      <div class="form-field">
-        <label for="profile-created">Created at (UTC)</label
-        ><input
-          pInputText
-          id="profile-created"
-          formControlName="createdAt"
-          readonly
-          [fluid]="true"
-        />
+      <div>
+        <dt>Last updated</dt>
+        <dd>{{ (user.updatedAt | date: 'medium') || '—' }}</dd>
       </div>
-      <div class="form-field">
-        <label for="profile-updated">Updated at (UTC)</label
-        ><input
-          pInputText
-          id="profile-updated"
-          formControlName="updatedAt"
-          readonly
-          [fluid]="true"
+    </dl>
+    <form (ngSubmit)="saveChanges()" [formGroup]="form" aria-label="Edit profile">
+      <fieldset [disabled]="saving()">
+        <legend class="sr-only">Profile details</legend>
+        <div class="profile-fields">
+          @for (field of fields; track field.key) {
+            @let control = form.controls[field.key];
+            @let validationError = control.errors | fieldError: field : (control.dirty || control.touched);
+            <div
+              [class.full-width]="field.type === 'textarea'"
+              class="profile-field"
+            >
+          <span [id]="'label-' + field.key" class="field-label"
+          >{{ field.label }}</span
+          >
+              <p-inplace
+                [autofocus]="true"
+                [disabled]="saving()"
+                [pt]="{ display: { 'aria-labelledby': 'label-' + field.key } }"
+              >
+                <ng-template #display>
+              <span class="field-value"
+              >{{ form.controls[field.key].value || 'Click to add' }}</span
+              >
+                  <i aria-hidden="true" class="pi pi-pencil"></i>
+                </ng-template>
+                <ng-template #content let-close="closeCallback">
+                  <div class="field-editor">
+                    @if (field.type === 'textarea') {
+                      <textarea
+                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                        [attr.aria-invalid]="validationError ? 'true' : null"
+                        [attr.aria-labelledby]="'label-' + field.key"
+                        [formControlName]="field.key"
+                        [invalid]="!!validationError"
+                        [maxlength]="field.maxLength"
+                        autofocus
+                        pTextarea
+                        rows="5"
+                      ></textarea>
+                    } @else if (field.type === 'tel') {
+                      <input
+                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                        [attr.aria-invalid]="validationError ? 'true' : null"
+                        [attr.aria-labelledby]="'label-' + field.key"
+                        [autoClear]="false"
+                        [formControlName]="field.key"
+                        [invalid]="!!validationError"
+                        autocomplete="tel"
+                        pInputMask="999-999-99-99"
+                        pInputText
+                        placeholder="333-333-33-33"
+                        type="tel"
+                      />
+                    } @else if (field.type === 'birthday') {
+                      <input
+                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                        [attr.aria-invalid]="validationError ? 'true' : null"
+                        [attr.aria-labelledby]="'label-' + field.key"
+                        [autoClear]="false"
+                        [formControlName]="field.key"
+                        [invalid]="!!validationError"
+                        autocomplete="bday"
+                        inputmode="numeric"
+                        pInputMask="9999-99-99"
+                        pInputText
+                        placeholder="YYYY-MM-DD"
+                        type="text"
+                      />
+                    } @else {
+                      <input
+                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                        [attr.aria-invalid]="validationError ? 'true' : null"
+                        [attr.aria-labelledby]="'label-' + field.key"
+                        [formControlName]="field.key"
+                        [invalid]="!!validationError"
+                        [maxlength]="field.maxLength"
+                        [type]="field.type"
+                        pInputText
+                      />
+                    }
+                    <p-button
+                      (onClick)="close($event)"
+                      [ariaLabel]="'Accept changes to ' + field.label"
+                      [disabled]="saving() || form.controls[field.key].invalid"
+                      [outlined]="true"
+                      icon="pi pi-check"
+                      severity="success"
+                      type="button"
+                    />
+                    <p-button
+                      (onClick)="resetField(field.key); close($event)"
+                      [ariaLabel]="'Revert changes to ' + field.label"
+                      [disabled]="saving()"
+                      [outlined]="true"
+                      icon="pi pi-times"
+                      severity="danger"
+                      type="button"
+                    />
+                  </div>
+                </ng-template>
+              </p-inplace>
+              @if (validationError) {
+                <small [id]="'error-' + field.key" class="field-error" role="alert">{{ validationError }}</small>
+              }
+            </div>
+          }
+        </div>
+      </fieldset>
+      <div class="profile-actions">
+        <p-button
+          [disabled]="saving() || !form.dirty || form.invalid"
+          [loading]="saving()"
+          icon="pi pi-save"
+          label="Save changes"
+          type="submit"
         />
       </div>
     </form>
-  </p-card>
   }
 </section>
+
+
+<p-dialog
+  [closable]="false"
+  [draggable]="false"
+  [modal]="true"
+  [resizable]="false"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [visible]="showDiscardDialog()"
+  header="Discard unsaved changes?"
+>
+  <p>
+    Your changes have not been saved. Stay to keep editing or discard them and
+    leave.
+  </p>
+  <ng-template #footer>
+    <p-button
+      (onClick)="confirmNavigation(false)"
+      label="Stay"
+      severity="secondary"
+    />
+    <p-button
+      (onClick)="confirmNavigation(true)"
+      label="Discard changes"
+      severity="danger"
+    />
+  </ng-template>
+</p-dialog>

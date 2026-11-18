@@ -485,3 +485,10 @@ app-main-nav {
 .danger-menu-item .p-menu-item-link {
     color: var(--portal-accent);
 }
+
+app-users-page .filter-row .p-datatable-inline-filter > p-columnfilterformelement {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+}

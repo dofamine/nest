@@ -101,7 +101,11 @@
               {{ (user.name || user.email).slice(0, 2).toUpperCase() }}
             </span>
             <div class="identity">
-              <span class="identity-name">{{ user.name || user.email }}</span>
+              @if (user.id) {
+                <a class="identity-name" [routerLink]="['/profile', user.id]">{{ user.name || user.email }}</a>
+              } @else {
+                <span class="identity-name">{{ user.name || user.email }}</span>
+              }
               @if (user.name) {
                 <span class="identity-email">{{ user.email }}</span>
               }

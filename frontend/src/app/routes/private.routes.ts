@@ -1,6 +1,9 @@
 import type { Routes } from '@angular/router';
 import { authGuard } from '../core/guards/auth.guard';
 import { adminGuard } from '../core/guards/admin.guard';
+import { profileGuard } from '../core/guards/profile.guard';
+import { unsavedChangesGuard } from '../core/guards/unsaved-changes.guard';
+import { profileResolver } from '../core/resolvers/profile.resolver';
 
 export const privateRoutes: Routes = [
   {
@@ -21,10 +24,13 @@ export const privateRoutes: Routes = [
         title: 'Your workspace · Logo Portal',
       },
       {
-        path: 'profile',
+        path: 'profile/:userId',
+        canActivate: [profileGuard],
+        canDeactivate: [unsavedChangesGuard],
+        resolve: { profile: profileResolver },
         loadComponent: () =>
           import('../pages/profile/profile.page').then((m) => m.ProfilePage),
-        title: 'My profile · Logo Portal',
+        title: 'Profile · Logo Portal',
       },
       {
         path: 'users',

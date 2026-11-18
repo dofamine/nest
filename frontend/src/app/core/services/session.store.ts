@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
-import type { SessionUser } from '../models/session-user';
+import { IUser } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
-  readonly user = signal<SessionUser | null>(null);
+  readonly user = signal<IUser | null>(null);
 }

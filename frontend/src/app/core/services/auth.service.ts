@@ -1,9 +1,9 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { SessionUser } from '../models/session-user';
 import { SessionStore } from './session.store';
 import { UserService } from './user.service';
+import { IUser } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -24,7 +24,7 @@ export class AuthService {
 
   register(email: string, password: string, invitationId: string) {
     return firstValueFrom(
-      this.http.post<SessionUser>('/user/register', {
+      this.http.post<IUser>('/user/register', {
         email,
         password,
         invitationId,

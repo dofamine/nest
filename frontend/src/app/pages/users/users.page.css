@@ -149,8 +149,12 @@ td {
   --p-select-sm-padding-x: 0.525rem;
   --p-select-dropdown-width: 1.75rem;
 }
+.filter-row p-columnFilter {
+  display: block;
+  width: 100%;
+}
 .filter-row input,
 .filter-row p-select {
-  width: 100%;
-  min-width: 98px;
+  width: 80%;
+  min-width: 100px;
 }

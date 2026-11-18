@@ -1,8 +1,5 @@
 import { inject } from '@angular/core';
-import {
-  HttpErrorResponse,
-  type HttpInterceptorFn,
-} from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn, } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { SessionStore } from '../services/session.store';
@@ -16,6 +13,7 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
     '/user/invite',
     '/user/logout-all',
   ].includes(request.url);
+
   return next(request).pipe(
     catchError((error: unknown) => {
       if (
@@ -25,8 +23,10 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
       ) {
         const wasSignedIn = session.user() !== null;
         session.user.set(null);
-        if (wasSignedIn)
+
+        if (wasSignedIn) {
           void router.navigate(['/login'], { queryParams: { expired: '1' } });
+        }
       }
       return throwError(() => error);
     }),

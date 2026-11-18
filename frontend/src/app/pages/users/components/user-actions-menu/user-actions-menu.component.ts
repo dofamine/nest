@@ -13,7 +13,7 @@ import {
   EUserRole,
   EUserStatus,
   type IUser,
-} from '../../../../core/models/user';
+} from '../../../../core/models/user.model';
 import {
   type TUserAction,
   USER_ACTION_LABELS,

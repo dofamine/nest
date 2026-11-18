@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, map } from 'rxjs';
-import { EUserStatus, type IUser, UserModel } from '../models/user';
+import { EUserStatus, type IUser, UserModel } from '../models/user.model';
 import { IInvitation } from '../models/invitation.model';
 
 // Provided by the admin Users page, never by the root injector.

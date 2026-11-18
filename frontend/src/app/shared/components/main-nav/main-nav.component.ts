@@ -1,4 +1,4 @@
-import { EUserRole } from '../../../core/models/user';
+import { EUserRole } from '../../../core/models/user.model';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionStore } from '../../../core/services/session.store';

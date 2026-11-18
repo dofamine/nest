@@ -1,16 +1,22 @@
 import { UserService } from '../../core/services/user.service';
-import { EUserStatus, IUser, UserModel } from '../../core/models/user';
+import { EUserStatus, IUser, UserModel } from '../../core/models/user.model';
 import { USER_STATUS_OPTIONS } from './config';
 import { USER_ROLE_OPTIONS } from './components/user-actions-menu/config';
 import { IUserFiltersForm, IUserTableRow } from './users.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { DatePipe, UpperCasePipe } from '@angular/common';
 import { Component, computed, type OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { Table, TableModule } from 'primeng/table';
+import { RouterLink } from '@angular/router';
 import { TagModule } from 'primeng/tag';
 import { AdminService } from '../../core/services/admin.service';
 import { errorMessage } from '../../core/utils/error-message';
@@ -24,6 +30,7 @@ import { IUserActionRequest } from './components/user-actions-menu/user-action.m
   selector: 'app-users-page',
   providers: [AdminService],
   imports: [
+    RouterLink,
     DatePipe,
     ReactiveFormsModule,
     ButtonModule,
@@ -54,8 +61,8 @@ export class UsersPage implements OnInit {
   readonly statuses = USER_STATUS_OPTIONS;
   readonly roles = USER_ROLE_OPTIONS;
   readonly filtersForm: FormGroup<IUserFiltersForm>;
-  protected readonly EUserStatus = EUserStatus;
   readonly tableUsers = computed(() => this.getTableUsers());
+  protected readonly EUserStatus = EUserStatus;
 
   constructor(
     private readonly notifications: NotificationService,
@@ -158,7 +165,9 @@ export class UsersPage implements OnInit {
       displayName: user.name || user.email || '',
       identitySearch: `${user.name || ''} ${user.email || ''}`,
       createdAtSort: user.createdAt ? Date.parse(user.createdAt) : null,
-      lastActiveAtSort: user.lastActiveAt ? Date.parse(user.lastActiveAt) : null,
+      lastActiveAtSort: user.lastActiveAt
+        ? Date.parse(user.lastActiveAt)
+        : null,
     }));
   }
 

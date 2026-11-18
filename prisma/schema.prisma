@@ -20,9 +20,14 @@ model User {
 
   email         String    @unique
   name          String    @default("")
+  surname       String    @default("")
   deactivatedAt DateTime? @map("deactivated_at")
   lastActiveAt  DateTime? @map("last_active_at")
   password      String
+  phoneNumber   String?   @map("phone_number")
+  profession    String?
+  aboutMe       String?   @map("about_me")
+  birthday      DateTime? @map("birth_day")
 
   sessions           Session[]
   invitations        Invitation[]

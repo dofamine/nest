@@ -21,6 +21,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ForgotPasswordMail } from '../../shared/notifications/forgot-password.mail.js';
 import { ConfigService } from '@nestjs/config';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
 
@@ -125,6 +126,41 @@ export class UserService {
     });
 
     return true;
+  }
+
+  async getProfile(userId: string): Promise<TSessionUser> {
+    const profile = await this.prismaService.user.findUnique({
+      where: { id: userId },
+      omit: { password: true },
+    });
+    if (!profile) throw new NotFoundException('User not found');
+
+    return profile;
+  }
+
+  async updateProfile(
+    userId: string,
+    payload: UpdateProfileDto,
+  ): Promise<TSessionUser> {
+    const { name, surname, phoneNumber, birthday, profession, aboutMe } =
+      payload;
+
+    try {
+      return await this.prismaService.user.update({
+        where: { id: userId },
+        data: {
+          name,
+          surname,
+          phoneNumber,
+          birthday: birthday ? new Date(birthday) : null,
+          profession,
+          aboutMe,
+        },
+        omit: { password: true },
+      });
+    } catch (error) {
+      this.handleProfileUpdateError(error);
+    }
   }
 
   async logoutAll(user: TSessionUser): Promise<void> {
@@ -233,6 +269,15 @@ export class UserService {
         where: { userId: resetToken.userId },
       });
     });
+  }
+
+  private handleProfileUpdateError(error: unknown): never {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002')
+        throw new ConflictException('Email is already in use');
+      if (error.code === 'P2025') throw new NotFoundException('User not found');
+    }
+    throw error;
   }
 
   private generateToken(): string {
