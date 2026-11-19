@@ -27,7 +27,7 @@ model User {
   phoneNumber   String?   @map("phone_number")
   profession    String?
   aboutMe       String?   @map("about_me")
-  birthday      DateTime? @map("birth_day")
+  birthday      DateTime?
 
   sessions           Session[]
   invitations        Invitation[]
@@ -77,4 +77,67 @@ model PasswordResetToken {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("password_reset_tokens")
+}
+
+model PatientContact {
+  id String @id @default(cuid())
+
+  name        String
+  surname     String
+  phoneNumber String
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  patient   Patient? @relation(fields: [patientId], references: [id])
+  patientId String?
+}
+
+model School {
+  id String @id @default(cuid())
+
+  name        String
+  number      Int
+  email       String
+  phoneNumber String
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  patients  Patient[]
+}
+
+model Patient {
+  id String @id @default(cuid())
+
+  name       String
+  surname    String
+  birthday   DateTime?
+  address    String
+  fiscalCode String           @map("fiscal_code")
+  email      String?
+  contacts   PatientContact[]
+
+  diagnose  String
+  treatment ETreatment @default(none)
+
+  class      String?
+  school     School?   @relation(fields: [schoolId], references: [id])
+  activity   EActivity @default(none)
+  proffesion String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  schoolId  String?
+}
+
+enum ETreatment {
+  logo
+  npa
+  psycotherapia
+  parent_training
+  none
+}
+
+enum EActivity {
+  student
+  work
+  pupil
+  none
 }
