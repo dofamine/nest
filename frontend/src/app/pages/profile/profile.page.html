@@ -40,7 +40,7 @@
         <div>
           <dt>Phone</dt>
           <dd>
-            <a href="tel:+393513599581">Call</a>
+            <a [href]="userProfile.phoneNumber | telHref">Call</a>
           </dd>
         </div>
       }

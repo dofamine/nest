@@ -25,6 +25,7 @@ import { InviteUserComponent } from './components/invite-user/invite-user.compon
 import { InvitationLinkComponent } from './components/invitation-link/invitation-link.component';
 import { UserActionsMenuComponent } from './components/user-actions-menu/user-actions-menu.component';
 import { IUserActionRequest } from './components/user-actions-menu/user-action.model';
+import { UserContactsComponent } from '../../shared/components/user-contacts/user-contacts.component';
 
 @Component({
   selector: 'app-users-page',
@@ -43,6 +44,7 @@ import { IUserActionRequest } from './components/user-actions-menu/user-action.m
     InvitationLinkComponent,
     UserActionsMenuComponent,
     UpperCasePipe,
+    UserContactsComponent,
   ],
   templateUrl: './users.page.html',
   styleUrl: './users.page.css',
@@ -90,7 +92,11 @@ export class UsersPage implements OnInit {
         this.adminService.getInvitedUsers(),
       ]);
       const invitedUsers = invitations.map(
-        (invitation) => new UserModel({ email: invitation.email }),
+        ({ email, userId }) =>
+          new UserModel({
+            email,
+            invitedBy: userId,
+          }),
       );
       this.data.set([...users, ...invitedUsers]);
     } catch (error) {

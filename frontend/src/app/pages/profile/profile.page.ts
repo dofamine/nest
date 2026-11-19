@@ -23,7 +23,8 @@ import { IProfileForm } from './profile.model';
 import { FieldErrorPipe } from './field-error.pipe';
 import { birthdayValidator } from './birthday.validator';
 import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
-import { WhatsappNumberPipe } from './pipes/whatsapp-number-pipe';
+import { WhatsappNumberPipe } from '../../shared/pipes/whatsapp-number-pipe';
+import { TelHrefPipe } from '../../shared/pipes/tel-href-pipe';
 
 @Component({
   selector: 'app-profile-page',
@@ -39,6 +40,7 @@ import { WhatsappNumberPipe } from './pipes/whatsapp-number-pipe';
     TextareaModule,
     PhoneInputComponent,
     WhatsappNumberPipe,
+    TelHrefPipe,
   ],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.css',

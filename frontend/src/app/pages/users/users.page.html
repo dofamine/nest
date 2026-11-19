@@ -3,9 +3,9 @@
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
+        (input)="usersTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
         aria-label="Search by name or email"
         formControlName="search"
-        (input)="usersTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
         pInputText
         placeholder="Search by name or email"
       />
@@ -41,50 +41,61 @@
   >
     <ng-template #header>
       <tr>
-        <th scope="col" pSortableColumn="displayName">
-          User <p-sortIcon field="displayName" />
+        <th pSortableColumn="displayName" scope="col">
+          User
+          <p-sortIcon field="displayName" />
         </th>
-        <th scope="col" pSortableColumn="role">
-          Role <p-sortIcon field="role" />
+        <th scope="col">Contacts</th>
+        <th pSortableColumn="role" scope="col">
+          Role
+          <p-sortIcon field="role" />
         </th>
-        <th scope="col" pSortableColumn="status">
-          Status <p-sortIcon field="status" />
+        <th pSortableColumn="status" scope="col">
+          Status
+          <p-sortIcon field="status" />
         </th>
-        <th scope="col" pSortableColumn="createdAtSort">
-          User Since <p-sortIcon field="createdAtSort" />
+        <th pSortableColumn="createdAtSort" scope="col">
+          User Since
+          <p-sortIcon field="createdAtSort" />
         </th>
-        <th scope="col" pSortableColumn="lastActiveAtSort">
-          Last active <p-sortIcon field="lastActiveAtSort" />
+        <th pSortableColumn="lastActiveAtSort" scope="col">
+          Last active
+          <p-sortIcon field="lastActiveAtSort" />
         </th>
         <th scope="col"><span class="sr-only">Actions</span></th>
       </tr>
       <tr class="filter-row">
         <th scope="col">
-          <p-columnFilter field="identitySearch" matchMode="contains" [showMenu]="false" [showClearButton]="false">
+          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="identitySearch" matchMode="contains">
             <ng-template #filter let-filter="filterCallback">
-              <input pInputText pSize="small" [formControl]="filtersForm.controls.user"
-                (input)="filter(filtersForm.controls.user.value.trim())"
-                aria-label="Filter by name or email" placeholder="Name or email" />
+              <input (input)="filter(filtersForm.controls.user.value.trim())" [formControl]="filtersForm.controls.user"
+                     aria-label="Filter by name or email"
+                     pInputText
+                     pSize="small" placeholder="Name or email" />
             </ng-template>
           </p-columnFilter>
         </th>
         <th scope="col">
-          <p-columnFilter field="role" matchMode="equals" [showMenu]="false" [showClearButton]="false">
+          <span class="sr-only">No contacts filter</span>
+        </th>
+        <th scope="col">
+          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="role" matchMode="equals">
             <ng-template #filter let-filter="filterCallback">
-              <p-select size="small" [formControl]="filtersForm.controls.role" [options]="roles"
-                (onChange)="filter($event.value)" [showClear]="true"
-                optionLabel="label" optionValue="value" placeholder="Any role"
-                ariaLabel="Filter by role" appendTo="body" />
+              <p-select (onChange)="filter($event.value)" [formControl]="filtersForm.controls.role" [options]="roles"
+                        [showClear]="true" appendTo="body"
+                        ariaLabel="Filter by role" optionLabel="label" optionValue="value"
+                        placeholder="Any role" size="small" />
             </ng-template>
           </p-columnFilter>
         </th>
         <th scope="col">
-          <p-columnFilter field="status" matchMode="equals" [showMenu]="false" [showClearButton]="false">
+          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="status" matchMode="equals">
             <ng-template #filter let-filter="filterCallback">
-              <p-select size="small" [formControl]="filtersForm.controls.status" [options]="statuses"
-                (onChange)="filter($event.value)" [showClear]="true"
-                optionLabel="label" optionValue="value" placeholder="Any status"
-                ariaLabel="Filter by status" appendTo="body" />
+              <p-select (onChange)="filter($event.value)" [formControl]="filtersForm.controls.status"
+                        [options]="statuses"
+                        [showClear]="true" appendTo="body"
+                        ariaLabel="Filter by status" optionLabel="label" optionValue="value"
+                        placeholder="Any status" size="small" />
             </ng-template>
           </p-columnFilter>
         </th>
@@ -102,15 +113,21 @@
             </span>
             <div class="identity">
               @if (user.id) {
-                <a class="identity-name" [routerLink]="['/profile', user.id]">{{ user.name || user.email }}</a>
+                <a [routerLink]="['/profile', user.id]" class="identity-name">{{ user.name || user.email }}</a>
               } @else {
                 <span class="identity-name">{{ user.name || user.email }}</span>
+                @if (user.invitedBy) {
+                  <a [routerLink]="['/profile', user.invitedBy]" class="identity-name">Invited by</a>
+                }
               }
               @if (user.name) {
                 <span class="identity-email">{{ user.email }}</span>
               }
             </div>
           </div>
+        </td>
+        <td>
+          <app-user-contacts [user]="user" />
         </td>
         <td>{{ user.role ?? '—' | uppercase }}</td>
         <td>
@@ -146,7 +163,7 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td class="empty-state" colspan="6">
+        <td class="empty-state" colspan="7">
           {{ isDataLoading() ? 'Loading users…' : 'There are no users found' }}
         </td>
       </tr>

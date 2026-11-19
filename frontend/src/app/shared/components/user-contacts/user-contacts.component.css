@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.contacts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--portal-muted);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--portal-muted);
+  text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+  background: var(--portal-surface-raised);
+  color: var(--portal-text);
+}
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

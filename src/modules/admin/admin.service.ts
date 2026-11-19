@@ -35,6 +35,8 @@ export class AdminService {
         id: true,
         name: true,
         email: true,
+        phoneNumber: true,
+        whatsappNumber: true,
         role: true,
         createdAt: true,
         lastActiveAt: true,

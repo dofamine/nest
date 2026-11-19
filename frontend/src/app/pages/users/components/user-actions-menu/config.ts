@@ -6,6 +6,7 @@ export type TUserAction =
 export const USER_ROLE_OPTIONS = [
   { label: 'Admin', value: EUserRole.admin },
   { label: 'Therapist', value: EUserRole.therapist },
+  { label: 'None', value: EUserRole.none },
 ] satisfies { label: string; value: IUser['role'] }[];
 
 export const USER_ACTION_TITLES = {

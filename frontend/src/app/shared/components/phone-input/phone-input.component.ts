@@ -20,6 +20,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { DEFAULT_PHONE_COUNTRY, PHONE_COUNTRIES } from './config';
 import { IPhoneCountry, IPhoneInputForm } from './phone-input.model';
+import { KeyFilter } from 'primeng/keyfilter';
 
 @Component({
   selector: 'app-phone-input',
@@ -28,6 +29,7 @@ import { IPhoneCountry, IPhoneInputForm } from './phone-input.model';
     InputGroupModule,
     InputTextModule,
     SelectModule,
+    KeyFilter,
   ],
   providers: [
     {

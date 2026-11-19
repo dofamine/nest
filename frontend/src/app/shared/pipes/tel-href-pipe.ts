@@ -7,6 +7,6 @@ export class TelHrefPipe implements PipeTransform {
   private readonly link: string = 'tel:+';
 
   transform(value: string): string {
-    return this.link + value.replace(/^\d/, '');
+    return this.link + value.replace(/\D/g, '');
   }
 }
