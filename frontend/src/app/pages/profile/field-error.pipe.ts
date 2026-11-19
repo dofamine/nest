@@ -18,9 +18,12 @@ export class FieldErrorPipe implements PipeTransform {
     if (errors['maxlength']) {
       return `${field.label} must be ${errors['maxlength'].requiredLength} characters or fewer.`;
     }
+    if (errors['minlength']) {
+      return `${field.label} must be at least ${errors['minlength'].requiredLength} characters.`;
+    }
     if (errors['pattern']) {
       return field.key === 'phoneNumber'
-        ? 'Enter a phone number in the format 333-333-33-33.'
+        ? 'Select a country code and enter a local number using digits only.'
         : `${field.label} must not contain digits.`;
     }
     return `Enter a valid ${field.label.toLowerCase()}.`;

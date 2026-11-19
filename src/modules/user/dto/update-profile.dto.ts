@@ -1,4 +1,10 @@
-import { IsDateString, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
+import {
+  IsDateString,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class UpdateProfileDto {
   @IsString()
@@ -12,10 +18,10 @@ export class UpdateProfileDto {
   surname: string;
 
   @IsString()
-  @Matches(/^(?:\d{3}-\d{3}-\d{2}-\d{2})?$/, {
-    message: 'phoneNumber must use the format 333-333-33-33',
-  })
   phoneNumber: string;
+
+  @IsString()
+  whatsappNumber: string;
 
   @ValidateIf((_object, value) => value !== '')
   @IsDateString({ strict: true })

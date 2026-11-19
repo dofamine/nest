@@ -1,0 +1,48 @@
+<p-inputgroup [formGroup]="form">
+  <p-select
+    formControlName="countryCode"
+    [options]="countries()"
+    [pt]="{ label: { style: { width: 'auto', flex: '0 0 auto', paddingInlineEnd: '0' } } }"
+    [filter]="true"
+    [invalid]="invalid()"
+    [resetFilterOnHide]="true"
+    optionLabel="name"
+    optionValue="code"
+    optionDisabled="disabled"
+    filterBy="name,code,dialCode"
+    filterPlaceholder="Search country or dialing code"
+    ariaLabel="Phone country code"
+    appendTo="body"
+    (onBlur)="markTouched()"
+    class="country-select"
+  >
+    <ng-template #selectedItem let-country>
+      <span class="selected-country">
+        <span aria-hidden="true" class="country-flag">{{ country.flag }}</span>
+        <span>{{ country.dialCode }}</span>
+      </span>
+    </ng-template>
+    <ng-template #item let-country>
+      <span class="country-option">
+        <span aria-hidden="true" class="country-flag">{{ country.flag }}</span>
+        <span>{{ country.name }}</span>
+        <span class="dial-code">{{ country.dialCode || 'No calling code' }}</span>
+      </span>
+    </ng-template>
+  </p-select>
+  <input
+    pInputText
+    formControlName="nationalNumber"
+    type="tel"
+    inputmode="tel"
+    autocomplete="tel-national"
+    [id]="inputId()"
+    [placeholder]="placeholder()"
+    [invalid]="invalid()"
+    [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledBy()"
+    [attr.aria-describedby]="ariaDescribedBy()"
+    [attr.aria-invalid]="invalid()"
+    (blur)="markTouched()"
+  />
+</p-inputgroup>

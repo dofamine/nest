@@ -22,6 +22,8 @@ import { PROFILE_FIELDS } from './config';
 import { IProfileForm } from './profile.model';
 import { FieldErrorPipe } from './field-error.pipe';
 import { birthdayValidator } from './birthday.validator';
+import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
+import { WhatsappNumberPipe } from './pipes/whatsapp-number-pipe';
 
 @Component({
   selector: 'app-profile-page',
@@ -35,6 +37,8 @@ import { birthdayValidator } from './birthday.validator';
     InputTextModule,
     InputMaskModule,
     TextareaModule,
+    PhoneInputComponent,
+    WhatsappNumberPipe,
   ],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.css',
@@ -70,6 +74,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     const profile = this.profile();
     if (!profile) return;
     this.saving.set(true);
+    this.form.disable({ emitEvent: false });
 
     try {
       const updated = await this.users.updateProfile(
@@ -81,6 +86,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {
+      this.form.enable({ emitEvent: false });
       this.saving.set(false);
     }
   }
@@ -124,6 +130,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
       name: profile.name ?? '',
       surname: profile.surname ?? '',
       phoneNumber: profile.phoneNumber ?? '',
+      whatsappNumber: profile.whatsappNumber ?? '',
       birthday: profile.birthday?.slice(0, 10) ?? '',
       profession: profile.profession ?? '',
       aboutMe: profile.aboutMe ?? '',
@@ -134,7 +141,8 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     return this.formBuilder.group({
       name: ['', [Validators.maxLength(100), Validators.pattern(/^\D*$/)]],
       surname: ['', [Validators.maxLength(100), Validators.pattern(/^\D*$/)]],
-      phoneNumber: ['', Validators.pattern(/^\d{3}-\d{3}-\d{2}-\d{2}$/)],
+      phoneNumber: ['', [Validators.minLength(10)]],
+      whatsappNumber: ['', [Validators.minLength(10)]],
       birthday: ['', birthdayValidator],
       profession: ['', Validators.maxLength(150)],
       aboutMe: ['', Validators.maxLength(2000)],

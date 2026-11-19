@@ -6,6 +6,7 @@ export interface IProfileData {
   profession: string;
   aboutMe: string;
   phoneNumber: string;
+  whatsappNumber: string;
   birthday: string | null;
 }
 

@@ -319,8 +319,8 @@ app-private-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 220px;
     grid-template-rows: minmax(0, 1fr);
-    gap: 40px;
-    padding: 48px 0;
+    gap: 20px;
+    padding: 24px 0;
     height: 100%;
     min-height: 0;
 }

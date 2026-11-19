@@ -4,28 +4,46 @@
     <h1 id="profile-title">Profile<span class="accent">.</span></h1>
     <p class="muted">Select a field to edit it, then save your changes.</p>
   </header>
-  @if (profile(); as user) {
+  @if (profile(); as userProfile) {
     <dl aria-label="Account information" class="profile-info">
       <div>
         <dt>Email</dt>
-        <dd><a [href]="'mailto:' + user.email">{{ user.email }}</a></dd>
+        <dd><a [href]="'mailto:' + userProfile.email">{{ userProfile.email }}</a></dd>
       </div>
       <div>
         <dt>Role</dt>
-        <dd>{{ user.role }}</dd>
+        <dd>{{ userProfile.role }}</dd>
       </div>
       <div>
         <dt>User ID</dt>
-        <dd>{{ user.id }}</dd>
+        <dd>{{ userProfile.id }}</dd>
       </div>
       <div>
         <dt>User since</dt>
-        <dd>{{ (user.createdAt | date: 'mediumDate') || '—' }}</dd>
+        <dd>{{ (userProfile.createdAt | date: 'mediumDate') || '—' }}</dd>
       </div>
       <div>
         <dt>Last updated</dt>
-        <dd>{{ (user.updatedAt | date: 'medium') || '—' }}</dd>
+        <dd>{{ (userProfile.updatedAt | date: 'medium') || '—' }}</dd>
       </div>
+      @if (userProfile.whatsappNumber) {
+        <div>
+          <dt>WhatsApp</dt>
+          <dd>
+            <a [href]="userProfile.whatsappNumber | whatsappNumber" rel="noopener noreferrer" target="_blank">
+              Message in WhatsApp
+            </a>
+          </dd>
+        </div>
+      }
+      @if (userProfile.phoneNumber) {
+        <div>
+          <dt>Phone</dt>
+          <dd>
+            <a href="tel:+393513599581">Call</a>
+          </dd>
+        </div>
+      }
     </dl>
     <form (ngSubmit)="saveChanges()" [formGroup]="form" aria-label="Edit profile">
       <fieldset [disabled]="saving()">
@@ -67,18 +85,11 @@
                         rows="5"
                       ></textarea>
                     } @else if (field.type === 'tel') {
-                      <input
-                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                        [attr.aria-invalid]="validationError ? 'true' : null"
-                        [attr.aria-labelledby]="'label-' + field.key"
-                        [autoClear]="false"
+                      <app-phone-input
+                        [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
+                        [ariaLabelledBy]="'label-' + field.key"
                         [formControlName]="field.key"
                         [invalid]="!!validationError"
-                        autocomplete="tel"
-                        pInputMask="999-999-99-99"
-                        pInputText
-                        placeholder="333-333-33-33"
-                        type="tel"
                       />
                     } @else if (field.type === 'birthday') {
                       <input

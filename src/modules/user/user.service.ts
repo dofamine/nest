@@ -142,8 +142,15 @@ export class UserService {
     userId: string,
     payload: UpdateProfileDto,
   ): Promise<TSessionUser> {
-    const { name, surname, phoneNumber, birthday, profession, aboutMe } =
-      payload;
+    const {
+      name,
+      surname,
+      phoneNumber,
+      birthday,
+      profession,
+      aboutMe,
+      whatsappNumber,
+    } = payload;
 
     try {
       return await this.prismaService.user.update({
@@ -152,6 +159,7 @@ export class UserService {
           name,
           surname,
           phoneNumber,
+          whatsappNumber,
           birthday: birthday ? new Date(birthday) : null,
           profession,
           aboutMe,
