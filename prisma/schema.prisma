@@ -34,6 +34,7 @@ model User {
   invitations        Invitation[]
   passwordResetToken PasswordResetToken?
   role               Role                @default(therapist)
+  patients           Patient[]
 
   @@map("users")
 }
@@ -86,11 +87,14 @@ model PatientContact {
   name        String
   surname     String
   phoneNumber String
+  notes       String
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  patient   Patient? @relation(fields: [patientId], references: [id])
-  patientId String?
+  patient   Patient @relation(fields: [patientId], references: [id])
+  patientId String
+
+  @@map("patient_contact")
 }
 
 model School {
@@ -100,9 +104,12 @@ model School {
   number      Int
   email       String
   phoneNumber String
+  notes       String
 
   createdAt DateTime  @default(now()) @map("created_at")
   patients  Patient[]
+
+  @@map("school")
 }
 
 model Patient {
@@ -111,21 +118,27 @@ model Patient {
   name       String
   surname    String
   birthday   DateTime?
-  address    String
-  fiscalCode String           @map("fiscal_code")
+  address    String?
+  fiscalCode String           @unique @map("fiscal_code")
   email      String?
   contacts   PatientContact[]
+  notes      String?
 
-  diagnose  String
+  diagnosis String
   treatment ETreatment @default(none)
 
   class      String?
   school     School?   @relation(fields: [schoolId], references: [id])
   activity   EActivity @default(none)
-  proffesion String?
+  profession String?
 
   createdAt DateTime @default(now()) @map("created_at")
   schoolId  String?
+
+  createdBy User   @relation(fields: [userId], references: [id])
+  userId    String
+
+  @@map("patient")
 }
 
 enum ETreatment {
