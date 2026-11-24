@@ -53,16 +53,6 @@ async function main() {
         userId: inviter.id,
         expiresAt: invitationExpiresAt,
       },
-      {
-        email: 'bob@example.com',
-        userId: inviter.id,
-        expiresAt: invitationExpiresAt,
-      },
-      {
-        email: 'charlie@example.com',
-        userId: inviter.id,
-        expiresAt: invitationExpiresAt,
-      },
     ],
     skipDuplicates: true,
   });

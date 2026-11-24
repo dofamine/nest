@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   admin
   therapist
+  coordinator
 }
 
 model User {
@@ -86,12 +87,20 @@ model PatientContact {
 
   name        String
   surname     String
-  phoneNumber String
-  notes       String
+  phoneNumber String?  @map("phone_number")
+  email       String   @unique
+  whatsupNumber String? @map("whatsup_number")
+  proffession String
+  birthPlace  String   @map("birth_place")
+  birthday    DateTime
+  relation    String
+
+  notes      String?
+  fiscalCode String? @unique @map("fiscal_code")
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  patient   Patient @relation(fields: [patientId], references: [id])
+  patient   Patient @relation(fields: [patientId], references: [id], onUpdate: Cascade)
   patientId String
 
   @@map("patient_contact")
@@ -100,11 +109,14 @@ model PatientContact {
 model School {
   id String @id @default(cuid())
 
-  name        String
-  number      Int
-  email       String
-  phoneNumber String
-  notes       String
+  name          String
+  number        Int
+  email         String
+  notes         String?
+  address       String
+  plesso        String
+  phoneNumber   String? @map("phone_number")
+  whatsupNumber String? @map("whatsup_number")
 
   createdAt DateTime  @default(now()) @map("created_at")
   patients  Patient[]
@@ -112,28 +124,59 @@ model School {
   @@map("school")
 }
 
+model Class {
+  class   String
+  section String?
+  date    DateTime
+
+  patient   Patient @relation(fields: [patientId], references: [id])
+  patientId String
+
+  @@unique([class, date, patientId])
+  @@map("class")
+}
+
+model Treatment {
+  types     ETreatment[]
+  frequency String
+
+  patient   Patient @relation(fields: [patientId], references: [id])
+  patientId String
+
+  @@unique([types, frequency, patientId])
+  @@map("treatment")
+}
+
 model Patient {
   id String @id @default(cuid())
 
-  name       String
-  surname    String
-  birthday   DateTime?
-  address    String?
-  fiscalCode String           @unique @map("fiscal_code")
-  email      String?
-  contacts   PatientContact[]
-  notes      String?
+  name            String
+  surname         String
+  birthday        DateTime
+  birthPlace      String           @map("birth_place")
+  residentAddress String           @map("resident_address")
+  livingAddress   String           @map("living_address")
+  fiscalCode      String           @unique @map("fiscal_code")
+  email           String?
+  contacts        PatientContact[]
+  notes           String?
+  phoneNumber     String?          @map("phone_number")
+  whatsupNumber   String?          @map("whatsup_number")
+  status          EPatientStatus   @default(pending)
 
-  diagnosis String
-  treatment ETreatment @default(none)
+  diagnosis      String?
+  diagnosisDate  DateTime?   @map("diagnosis_date") @db.Date
+  treatments     Treatment[]
+  treatmentNotes String?     @map("treatment_notes")
 
-  class      String?
+  class      Class[]
   school     School?   @relation(fields: [schoolId], references: [id])
   activity   EActivity @default(none)
+  schoolId   String?
   profession String?
 
   createdAt DateTime @default(now()) @map("created_at")
-  schoolId  String?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   createdBy User   @relation(fields: [userId], references: [id])
   userId    String
@@ -152,6 +195,11 @@ enum ETreatment {
 enum EActivity {
   student
   work
-  pupil
   none
+}
+
+enum EPatientStatus {
+  active
+  deactivated
+  pending
 }
