@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { IUser } from '../../../core/models/user.model';
+import { IContactDetails } from './user-contacts.model';
 import { TelHrefPipe } from '../../pipes/tel-href-pipe';
 import { WhatsappNumberPipe } from '../../pipes/whatsapp-number-pipe';
 
@@ -11,5 +11,5 @@ import { WhatsappNumberPipe } from '../../pipes/whatsapp-number-pipe';
 })
 export class UserContactsComponent {
   // Contact details supplied by the parent.
-  readonly user = input.required<Partial<IUser>>();
+  readonly user = input.required<IContactDetails>();
 }

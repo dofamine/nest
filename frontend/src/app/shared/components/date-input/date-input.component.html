@@ -1,0 +1,17 @@
+<input
+  (blur)="markTouched()"
+  [attr.aria-describedby]="ariaDescribedBy()"
+  [attr.aria-invalid]="invalid()"
+  [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel()"
+  [attr.aria-labelledby]="ariaLabelledBy()"
+  [attr.autocomplete]="autocomplete()"
+  [autoClear]="false"
+  [formControl]="control"
+  [id]="inputId()"
+  [invalid]="invalid()"
+  [placeholder]="placeholder()"
+  inputmode="numeric"
+  pInputMask="9999-99-99"
+  pInputText
+  type="text"
+/>

@@ -1,0 +1,192 @@
+<p-dialog
+  (visibleChange)="!$event && closed.emit()"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [draggable]="false"
+  [modal]="true"
+  [style]="{ width: '40rem', maxWidth: '95vw' }"
+  [visible]="true"
+  appendTo="body"
+  header="Add contact"
+>
+  <form (ngSubmit)="submit()" [formGroup]="form">
+    <p class="muted">Fields marked * are required.</p>
+    <fieldset [disabled]="saving()">
+      @let controls = form.controls;
+      <div class="field">
+        @let nameError = (controls.name.dirty || controls.name.touched)
+          ? (controls.name.errors | controlError) : '';
+        <label for="contact-name">Name *</label>
+        <input [attr.aria-describedby]="nameError ? 'contact-name-error' : null" [attr.aria-invalid]="!!nameError"
+               [invalid]="!!nameError" formControlName="name"
+               id="contact-name" pInputText
+               required
+               type="text"
+        />
+        @if (nameError) {
+          <small class="field-error" id="contact-name-error" role="alert">{{ nameError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let surnameError = (controls.surname.dirty || controls.surname.touched)
+          ? (controls.surname.errors | controlError) : '';
+        <label for="contact-surname">Surname *</label>
+        <input [attr.aria-describedby]="surnameError ? 'contact-surname-error' : null"
+               [attr.aria-invalid]="!!surnameError"
+               [invalid]="!!surnameError" formControlName="surname"
+               id="contact-surname" pInputText
+               required
+               type="text"
+        />
+        @if (surnameError) {
+          <small class="field-error" id="contact-surname-error" role="alert">{{ surnameError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
+          ? (controls.birthPlace.errors | controlError) : '';
+        <label for="contact-birthPlace">Place of birth *</label>
+        <input [attr.aria-describedby]="birthPlaceError ? 'contact-birthPlace-error' : null"
+               [attr.aria-invalid]="!!birthPlaceError"
+               [invalid]="!!birthPlaceError" formControlName="birthPlace"
+               id="contact-birthPlace" pInputText
+               required
+               type="text"
+        />
+        @if (birthPlaceError) {
+          <small class="field-error" id="contact-birthPlace-error" role="alert">{{ birthPlaceError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let birthdayError = (controls.birthday.dirty || controls.birthday.touched)
+          ? (controls.birthday.errors | controlError) : '';
+        <label for="contact-birthday">Birthday *</label>
+        <app-date-input [ariaDescribedBy]="birthdayError ? 'contact-birthday-error' : null" [invalid]="!!birthdayError"
+                        ariaLabel="Birthday"
+                        autocomplete="bday"
+                        formControlName="birthday"
+                        inputId="contact-birthday"
+        />
+        @if (birthdayError) {
+          <small class="field-error" id="contact-birthday-error" role="alert">{{ birthdayError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let professionError = (controls.profession.dirty || controls.profession.touched)
+          ? (controls.profession.errors | controlError) : '';
+        <label for="contact-profession">Profession *</label>
+        <input [attr.aria-describedby]="professionError ? 'contact-profession-error' : null"
+               [attr.aria-invalid]="!!professionError"
+               [invalid]="!!professionError" formControlName="profession"
+               id="contact-profession" pInputText
+               required
+               type="text"
+        />
+        @if (professionError) {
+          <small class="field-error" id="contact-profession-error" role="alert">{{ professionError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let phoneNumberError = (controls.phoneNumber.dirty || controls.phoneNumber.touched)
+          ? (controls.phoneNumber.errors | controlError) : '';
+        <label for="contact-phoneNumber">Phone number *</label>
+        <app-phone-input [ariaDescribedBy]="phoneNumberError ? 'contact-phoneNumber-error' : null"
+                         [invalid]="!!phoneNumberError"
+                         ariaLabel="Phone number"
+                         formControlName="phoneNumber"
+                         inputId="contact-phoneNumber"
+        />
+        @if (phoneNumberError) {
+          <small class="field-error" id="contact-phoneNumber-error" role="alert">{{ phoneNumberError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let emailError = (controls.email.dirty || controls.email.touched)
+          ? (controls.email.errors | controlError) : '';
+        <label for="contact-email">Email *</label>
+        <input [attr.aria-describedby]="emailError ? 'contact-email-error' : null" [attr.aria-invalid]="!!emailError"
+               [invalid]="!!emailError" formControlName="email"
+               id="contact-email" pInputText
+               required
+               type="email"
+        />
+        @if (emailError) {
+          <small class="field-error" id="contact-email-error" role="alert">{{ emailError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let relationError = (controls.relation.dirty || controls.relation.touched)
+          ? (controls.relation.errors | controlError) : '';
+        <label for="contact-relation">Relation *</label>
+        <input [attr.aria-describedby]="relationError ? 'contact-relation-error' : null"
+               [attr.aria-invalid]="!!relationError"
+               [invalid]="!!relationError" formControlName="relation"
+               id="contact-relation" pInputText
+               required
+               type="text"
+        />
+        @if (relationError) {
+          <small class="field-error" id="contact-relation-error" role="alert">{{ relationError }}</small>
+        }
+      </div>
+      <h3>Optional information</h3>
+      <div class="field">
+        @let whatsupNumberError = (controls.whatsappNumber.dirty || controls.whatsappNumber.touched)
+          ? (controls.whatsappNumber.errors | controlError) : '';
+        <label for="contact-whatsupNumber">WhatsApp number</label>
+        <app-phone-input [ariaDescribedBy]="whatsupNumberError ? 'contact-whatsupNumber-error' : null"
+                         [invalid]="!!whatsupNumberError"
+                         ariaLabel="WhatsApp number"
+                         formControlName="whatsappNumber"
+                         inputId="contact-whatsupNumber"
+        />
+        @if (whatsupNumberError) {
+          <small class="field-error" id="contact-whatsupNumber-error" role="alert">{{ whatsupNumberError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let fiscalCodeError = (controls.fiscalCode.dirty || controls.fiscalCode.touched)
+          ? (controls.fiscalCode.errors | controlError) : '';
+        <label for="contact-fiscalCode">Fiscal code</label>
+        <input [attr.aria-describedby]="fiscalCodeError ? 'contact-fiscalCode-error' : null"
+               [attr.aria-invalid]="!!fiscalCodeError"
+               [invalid]="!!fiscalCodeError" formControlName="fiscalCode"
+               id="contact-fiscalCode" pInputText
+               type="text"
+        />
+        @if (fiscalCodeError) {
+          <small class="field-error" id="contact-fiscalCode-error" role="alert">{{ fiscalCodeError }}</small>
+        }
+      </div>
+      <div class="field wide">
+        @let notesError = (controls.notes.dirty || controls.notes.touched)
+          ? (controls.notes.errors | controlError) : '';
+        <label for="contact-notes">Notes</label>
+        <textarea [attr.aria-describedby]="notesError ? 'contact-notes-error' : null" [attr.aria-invalid]="!!notesError"
+                  [invalid]="!!notesError"
+                  formControlName="notes" id="contact-notes"
+                  pTextarea
+                  rows="3"
+        ></textarea>
+        @if (notesError) {
+          <small class="field-error" id="contact-notes-error" role="alert">{{ notesError }}</small>
+        }
+      </div>
+    </fieldset>
+    <div class="actions">
+      <p-button
+        (onClick)="closed.emit()"
+        [disabled]="saving()"
+        [text]="true"
+        label="Cancel"
+        type="button"
+      />
+      <p-button
+        [disabled]="saving() || form.invalid"
+        [loading]="saving()"
+        label="Create contact"
+        type="submit"
+      />
+    </div>
+  </form>
+</p-dialog>

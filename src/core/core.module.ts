@@ -18,7 +18,7 @@ import { RoleGuard } from './guards/role/role.guard.js';
       cache: true,
     }),
     PrismaModule,
-    ThrottlerModule.forRoot([{ ttl: 30_000, limit: 5 }]),
+    ThrottlerModule.forRoot([{ ttl: 5_000, limit: 5 }]),
     SessionModule,
     CronModule,
     EmailModule,

@@ -85,15 +85,16 @@ model PasswordResetToken {
 model PatientContact {
   id String @id @default(cuid())
 
-  name        String
-  surname     String
-  phoneNumber String?  @map("phone_number")
-  email       String   @unique
-  whatsupNumber String? @map("whatsup_number")
-  proffession String
-  birthPlace  String   @map("birth_place")
-  birthday    DateTime
-  relation    String
+  name           String
+  surname        String
+  phoneNumber    String? @map("phone_number")
+  email          String  @unique
+  whatsappNumber String? @map("whatsapp_number")
+
+  profession String?
+  birthPlace String   @map("birth_place")
+  birthday   DateTime @db.Date
+  relation   String
 
   notes      String?
   fiscalCode String? @unique @map("fiscal_code")
@@ -109,14 +110,14 @@ model PatientContact {
 model School {
   id String @id @default(cuid())
 
-  name          String
-  number        Int
-  email         String
-  notes         String?
-  address       String
-  plesso        String
-  phoneNumber   String? @map("phone_number")
-  whatsupNumber String? @map("whatsup_number")
+  name    String
+  number  Int
+  email   String
+  address String
+  plesso  String
+
+  notes       String?
+  phoneNumber String? @map("phone_number")
 
   createdAt DateTime  @default(now()) @map("created_at")
   patients  Patient[]
@@ -127,12 +128,11 @@ model School {
 model Class {
   class   String
   section String?
-  date    DateTime
+  date    DateTime @db.Date
 
-  patient   Patient @relation(fields: [patientId], references: [id])
-  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String  @id
 
-  @@unique([class, date, patientId])
   @@map("class")
 }
 
@@ -140,7 +140,7 @@ model Treatment {
   types     ETreatment[]
   frequency String
 
-  patient   Patient @relation(fields: [patientId], references: [id])
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
   patientId String
 
   @@unique([types, frequency, patientId])
@@ -152,24 +152,25 @@ model Patient {
 
   name            String
   surname         String
-  birthday        DateTime
-  birthPlace      String           @map("birth_place")
-  residentAddress String           @map("resident_address")
-  livingAddress   String           @map("living_address")
-  fiscalCode      String           @unique @map("fiscal_code")
-  email           String?
-  contacts        PatientContact[]
-  notes           String?
-  phoneNumber     String?          @map("phone_number")
-  whatsupNumber   String?          @map("whatsup_number")
-  status          EPatientStatus   @default(pending)
+  birthday        DateTime       @db.Date
+  birthPlace      String         @map("birth_place")
+  residentAddress String         @map("resident_address")
+  livingAddress   String         @map("living_address")
+  fiscalCode      String         @unique @map("fiscal_code")
+  status          EPatientStatus @default(pending)
+
+  email          String?
+  contacts       PatientContact[]
+  notes          String?
+  phoneNumber    String?          @map("phone_number")
+  whatsappNumber String?          @map("whatsapp_number")
 
   diagnosis      String?
   diagnosisDate  DateTime?   @map("diagnosis_date") @db.Date
   treatments     Treatment[]
   treatmentNotes String?     @map("treatment_notes")
 
-  class      Class[]
+  class      Class?
   school     School?   @relation(fields: [schoolId], references: [id])
   activity   EActivity @default(none)
   schoolId   String?

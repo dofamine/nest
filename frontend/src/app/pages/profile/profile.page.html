@@ -1,6 +1,5 @@
-<section aria-labelledby="profile-title" class="profile-panel">
+<section [appUnsavedChanges]="form.dirty || saving()" aria-labelledby="profile-title" class="profile-panel">
   <header>
-    <span class="eyebrow">ACCOUNT</span>
     <h1 id="profile-title">Profile<span class="accent">.</span></h1>
     <p class="muted">Select a field to edit it, then save your changes.</p>
   </header>
@@ -92,19 +91,12 @@
                         [invalid]="!!validationError"
                       />
                     } @else if (field.type === 'birthday') {
-                      <input
-                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                        [attr.aria-invalid]="validationError ? 'true' : null"
-                        [attr.aria-labelledby]="'label-' + field.key"
-                        [autoClear]="false"
+                      <app-date-input
+                        [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
+                        [ariaLabelledBy]="'label-' + field.key"
                         [formControlName]="field.key"
                         [invalid]="!!validationError"
                         autocomplete="bday"
-                        inputmode="numeric"
-                        pInputMask="9999-99-99"
-                        pInputText
-                        placeholder="YYYY-MM-DD"
-                        type="text"
                       />
                     } @else {
                       <input
@@ -158,31 +150,3 @@
     </form>
   }
 </section>
-
-
-<p-dialog
-  [closable]="false"
-  [draggable]="false"
-  [modal]="true"
-  [resizable]="false"
-  [style]="{ width: '28rem', maxWidth: '95vw' }"
-  [visible]="showDiscardDialog()"
-  header="Discard unsaved changes?"
->
-  <p>
-    Your changes have not been saved. Stay to keep editing or discard them and
-    leave.
-  </p>
-  <ng-template #footer>
-    <p-button
-      (onClick)="confirmNavigation(false)"
-      label="Stay"
-      severity="secondary"
-    />
-    <p-button
-      (onClick)="confirmNavigation(true)"
-      label="Discard changes"
-      severity="danger"
-    />
-  </ng-template>
-</p-dialog>

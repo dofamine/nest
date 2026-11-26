@@ -1,0 +1,94 @@
+<p class="muted">Fields marked * are required.</p>
+<form [formGroup]="form()">
+  @let controls = form().controls;
+
+  <div class="patient-fields">
+    <div class="patient-field">
+      @let activityError = (controls.activity.dirty || controls.activity.touched)
+        ? (controls.activity.errors | controlError) : '';
+
+      <label for="patient-activity">Activity</label>
+      <p-select
+        [invalid]="!!activityError" [options]="activityOptions"
+        appendTo="body"
+        formControlName="activity"
+        inputId="patient-activity"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select an option"
+      />
+      @if (activityError) {
+        <small class="field-error" id="patient-error-activity" role="alert">{{ activityError }}</small>
+      }
+    </div>
+    @if (selectedActivity() === EActivity.student) {
+      @let student = controls.student.controls;
+      <ng-container formGroupName="student">
+        <div class="patient-field">
+          @let classError = (student.class.dirty || student.class.touched)
+            ? (student.class.errors | controlError) : '';
+
+          <label for="patient-class">Class *</label>
+          <input [invalid]="!!classError" formControlName="class"
+                 id="patient-class" pInputText
+                 required
+                 type="text"
+          />
+          @if (classError) {
+            <small class="field-error" id="patient-error-class" role="alert">{{ classError }}</small>
+          }
+        </div>
+        <div class="patient-field">
+          @let sectionError = (student.section.dirty || student.section.touched)
+            ? (student.section.errors | controlError) : '';
+
+          <label for="patient-section">Section</label>
+          <input [invalid]="!!sectionError" formControlName="section"
+                 id="patient-section" pInputText
+                 type="text"
+          />
+          @if (sectionError) {
+            <small class="field-error" id="patient-error-section" role="alert">{{ sectionError }}</small>
+          }
+        </div>
+        <div class="patient-field">
+          @let classDateError = (student.classDate.dirty || student.classDate.touched)
+            ? (student.classDate.errors | controlError) : '';
+
+          <label for="patient-classDate">Class date *</label>
+          <app-date-input [invalid]="!!classDateError"
+                          autocomplete="off"
+                          formControlName="classDate"
+                          inputId="patient-classDate"
+          />
+          @if (classDateError) {
+            <small class="field-error" id="patient-error-classDate" role="alert">{{ classDateError }}</small>
+          }
+        </div>
+      </ng-container>
+    } @else if (selectedActivity() === EActivity.work) {
+      <div class="patient-field">
+        @let professionError = (controls.profession.dirty || controls.profession.touched)
+          ? (controls.profession.errors | controlError) : '';
+
+        <label for="patient-profession">Profession</label>
+        <input [invalid]="!!professionError" formControlName="profession"
+               id="patient-profession" pInputText
+               type="text"
+        />
+        @if (professionError) {
+          <small class="field-error" id="patient-error-profession" role="alert">{{ professionError }}</small>
+        }
+      </div>
+    }
+  </div>
+</form>
+
+@if (patient() && selectedActivity() === EActivity.student) {
+  <app-patient-school
+    (changed)="updateSchool($event)"
+    (loading)="setSchoolLoading($event)"
+    [selectedSchoolId]="selectedSchoolId()"
+    class="activity-school"
+  />
+}

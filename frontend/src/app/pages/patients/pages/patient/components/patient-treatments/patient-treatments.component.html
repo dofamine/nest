@@ -1,0 +1,82 @@
+<section aria-labelledby="patient-treatments-title">
+  <h3 id="patient-treatments-title">Treatments</h3>
+
+  @for (group of treatments().controls; track group; let index = $index) {
+    @let types = group.controls.types;
+    @let frequency = group.controls.frequency;
+    @let typesInvalid = types.invalid && (types.dirty || types.touched);
+    @let frequencyInvalid =
+      frequency.invalid && (frequency.dirty || frequency.touched);
+
+    <fieldset [formGroup]="group" class="treatment-group">
+      <legend class="sr-only">Treatment group {{ index + 1 }}</legend>
+      <div class="treatment-field">
+        <label [for]="'patient-treatment-' + index">Treatment</label>
+        <p-multiselect
+          [inputId]="'patient-treatment-' + index"
+          [invalid]="typesInvalid"
+          [options]="options"
+          [showHeader]="false"
+          appendTo="body"
+          formControlName="types"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select treatments" />
+        @if (typesInvalid) {
+          <small class="field-error" role="alert">{{
+              types.errors | controlError
+            }}</small>
+        }
+      </div>
+      <div class="treatment-field">
+        <label [for]="'patient-frequency-' + index">Frequency</label>
+        <input
+          [attr.aria-describedby]="
+            frequencyInvalid ? 'patient-frequency-error-' + index : null
+          "
+          [attr.aria-invalid]="frequencyInvalid"
+          [id]="'patient-frequency-' + index"
+          [invalid]="frequencyInvalid"
+          formControlName="frequency"
+          pInputText
+          type="text"
+        />
+        @if (frequencyInvalid) {
+          <small
+            [id]="'patient-frequency-error-' + index"
+            class="field-error"
+            role="alert"
+          >
+            {{ frequency.errors | controlError }}
+          </small>
+        }
+      </div>
+      <p-button
+        (onClick)="remove.emit(index)"
+        [ariaLabel]="'Remove treatment group ' + (index + 1)"
+        [disabled]="treatments().disabled"
+        [text]="true"
+        icon="pi pi-trash"
+        severity="secondary"
+        type="button"
+      />
+    </fieldset>
+  }
+
+  @if (treatments().errors?.['duplicateTreatment']) {
+    <p class="field-error" role="alert">
+      Each treatment group must have a unique combination of treatments and
+      frequency.
+    </p>
+  }
+
+  <p-button
+    (onClick)="add.emit()"
+    [disabled]="treatments().disabled || treatments().length >= maxGroups"
+    [outlined]="true"
+    icon="pi pi-plus"
+    label="Add treatment"
+    severity="secondary"
+    type="button"
+  />
+</section>

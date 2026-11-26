@@ -3,6 +3,9 @@
     "target": "ES2022",
     "module": "preserve",
     "moduleResolution": "bundler",
+    "paths": {
+      "@prisma-shared/*": ["../src/generated/prisma/*"]
+    },
     "lib": ["ES2022", "DOM"],
     "strict": true,
     "experimentalDecorators": true,

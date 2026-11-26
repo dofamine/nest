@@ -1,0 +1,90 @@
+<article
+  [appUnsavedChanges]="form.dirty"
+  aria-labelledby="patient-title"
+  class="patient-panel"
+>
+  <header>
+    <h1 id="patient-title">{{ title() }}</h1>
+    <p class="muted">
+      Complete the required information, then add any optional details.
+    </p>
+  </header>
+
+  <fieldset [disabled]="saving()">
+    <legend class="sr-only">Patient details</legend>
+    <p-tabs
+      (valueChange)="openTab($event)"
+      [scrollable]="true"
+      [value]="activeTab()"
+    >
+      <p-tablist>
+        <p-tab value="personal">Personal Info</p-tab>
+        <p-tab value="care">Care</p-tab>
+        <p-tab
+          [attr.aria-description]="
+            isNewPatient() ? 'Create patient to enable Activity' : null
+          "
+          [disabled]="isNewPatient()"
+          [pTooltip]="isNewPatient() ? 'Create patient to enable Activity' : ''"
+          tooltipPosition="top"
+          value="activity"
+        >Activity
+        </p-tab>
+        <p-tab
+          [attr.aria-description]="
+            isNewPatient() ? 'Create patient to enable Contacts' : null
+          "
+          [disabled]="isNewPatient()"
+          [pTooltip]="isNewPatient() ? 'Create patient to enable Contacts' : ''"
+          tooltipPosition="top"
+          value="contacts"
+        >Contacts
+        </p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="personal">
+          <app-patient-personal [form]="form" />
+        </p-tabpanel>
+        <p-tabpanel value="care">
+          <app-patient-care [form]="form" />
+        </p-tabpanel>
+        <p-tabpanel value="activity">
+          <app-patient-activity
+            [form]="form"
+            [patient]="patient()"
+          />
+        </p-tabpanel>
+        <p-tabpanel value="contacts">
+          <app-patient-contacts
+            [contacts]="form.controls.contacts"
+            [patientId]="patient()?.id"
+            [saving]="saving()"
+          />
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </fieldset>
+
+  @if (activeTab() !== 'contacts') {
+    <div class="patient-actions">
+      <p-button
+        (onClick)="onSave()"
+        [disabled]="!canBeSaved"
+        [label]="saveLabel()"
+        [loading]="saving()"
+        icon="pi pi-save"
+        type="button"
+      />
+    </div>
+  }
+
+  @if (patient(); as details) {
+    <section class="existing-details">
+      <p class="muted">
+        Patient since {{ details.createdAt | date: 'mediumDate' }} · Created by
+        {{ details.createdBy.name || details.createdBy.email }}
+        {{ details.createdBy.surname }}
+      </p>
+    </section>
+  }
+</article>

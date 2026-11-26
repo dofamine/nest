@@ -1,0 +1,35 @@
+<article class="school-card">
+  <header>
+    <h3>
+      <a [routerLink]="['/schools', school().id]">
+        {{ school().name }} (#{{ school().number }})
+        <i aria-hidden="true" class="pi pi-arrow-up-right"></i>
+      </a>
+    </h3>
+    @if (removable()) {
+      <p-button
+        (onClick)="removed.emit()"
+        [ariaLabel]="'Remove ' + school().name + ' from patient'"
+        [disabled]="disabled()"
+        [text]="true"
+        icon="pi pi-trash"
+        severity="danger"
+        type="button"
+      />
+    }
+  </header>
+  <dl>
+    <div>
+      <dt>Plesso</dt>
+      <dd>{{ school().plesso }}</dd>
+    </div>
+    <div>
+      <dt>Address</dt>
+      <dd>{{ school().address }}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd>{{ school().email || '—' }}</dd>
+    </div>
+  </dl>
+</article>

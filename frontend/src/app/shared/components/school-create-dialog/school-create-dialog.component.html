@@ -1,0 +1,115 @@
+<p-dialog
+  [(visible)]="visible"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [draggable]="false"
+  [modal]="true"
+  [style]="{ width: '580px', maxWidth: '95vw' }"
+  appendTo="body"
+  header="Create school"
+>
+  <form (ngSubmit)="submit()" [formGroup]="form">
+    <p class="muted">Fields marked * are required.</p>
+    @let number = form.controls.number;
+    @let numberInvalid = number.invalid && (number.touched || number.dirty);
+    <div class="form-field">
+      <label for="create-school-number">School number *</label>
+      <input
+        [invalid]="numberInvalid"
+        formControlName="number"
+        id="create-school-number"
+        max="2147483647"
+        min="1"
+        pInputText
+        required
+        step="1"
+        type="number"
+      />
+      @if (numberInvalid) {
+        <small class="field-error" role="alert">
+          Enter a whole number between 1 and 2147483647.
+        </small>
+      }
+    </div>
+    @for (field of textFields; track field.key) {
+      @if (!field.required) {
+        <hr />
+        <h3>Optional information</h3>
+      }
+      @let control = form.controls[field.key];
+      @let invalid = control.invalid && (control.touched || control.dirty);
+      <div class="form-field">
+        <label [for]="'-' + field.key"
+        >{{ field.label }}{{ field.required ? ' *' : '' }}</label
+        >
+        <input
+          [autocomplete]="field.autocomplete"
+          [formControlName]="field.key"
+          [id]="'-' + field.key"
+          [invalid]="invalid"
+          [maxlength]="field.maxLength"
+          [required]="field.required"
+          [type]="field.type"
+          pInputText
+        />
+        @if (invalid) {
+          <small class="field-error" role="alert">
+            {{ control.errors | controlError }}
+          </small>
+        }
+      </div>
+    }
+    @let phone = form.controls.phoneNumber;
+    @let phoneInvalid = phone.invalid && (phone.touched || phone.dirty);
+    <div class="form-field">
+      <label [for]=" '-phone'">Phone number</label>
+      <app-phone-input
+        [inputId]="'-phone'"
+        [invalid]="phoneInvalid"
+        formControlName="phoneNumber"
+      />
+      @if (phoneInvalid) {
+        <small class="field-error" role="alert">{{
+            phone.errors | controlError
+          }}</small>
+      }
+    </div>
+    @let notes = form.controls.notes;
+    <div class="form-field">
+      <label [for]="'-notes'">Notes</label>
+      <textarea
+        [id]="'-notes'"
+        [invalid]="notes.invalid && notes.touched"
+        formControlName="notes"
+        maxlength="5000"
+        pTextarea
+        rows="4"
+      ></textarea>
+      @if (notes.invalid && notes.touched) {
+        <small class="field-error" role="alert">{{
+            notes.errors | controlError
+          }}</small>
+      }
+    </div>
+    @if (error()) {
+      <p-message severity="error">{{ error() }}</p-message>
+    }
+    <div class="dialog-actions">
+      <p-button
+        (onClick)="visible.set(false)"
+        [disabled]="saving()"
+        [text]="true"
+        label="Cancel"
+        severity="secondary"
+        type="button"
+      />
+      <p-button
+        [disabled]="disabled() || saving() || form.invalid"
+        [loading]="saving()"
+        icon="pi pi-check"
+        label="Create school"
+        type="submit"
+      />
+    </div>
+  </form>
+</p-dialog>

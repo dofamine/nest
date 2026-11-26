@@ -98,7 +98,8 @@ fieldset {
 
 .field-editor input,
 .field-editor textarea,
-.field-editor app-phone-input {
+.field-editor app-phone-input,
+.field-editor app-date-input {
     flex: 1;
     min-width: 0;
     width: 100%;

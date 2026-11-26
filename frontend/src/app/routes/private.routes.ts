@@ -40,10 +40,18 @@ export const privateRoutes: Routes = [
         title: 'Users · Logo Portal',
       },
       {
+        path: 'schools',
+        loadChildren: () =>
+          import('../pages/schools/schools.routes').then(
+            (m) => m.schoolsRoutes,
+          ),
+      },
+      {
         path: 'patients',
-        loadComponent: () =>
-          import('../pages/patients/patients.page').then((m) => m.PatientsPage),
-        title: 'Patients · Logo Portal',
+        loadChildren: () =>
+          import('../pages/patients/patients.routes').then(
+            (m) => m.patientsRoutes,
+          ),
       },
     ],
   },

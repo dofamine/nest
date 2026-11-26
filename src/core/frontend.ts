@@ -19,7 +19,7 @@ export function serveFrontend(
   app.useStaticAssets(root, { index: false });
   app.use((req: Request, res: Response, next: NextFunction) => {
     const isPage =
-      /^\/(?:login\/?|profile\/?|users\/?|patients\/?|forgot-password\/?|reset-password\/?|invite\/[^/]+\/?)?$/.test(
+      /^\/(?:login\/?|profile\/?|users\/?|patients\/?|patient\/[^/]+\/?|forgot-password\/?|reset-password\/?|invite\/[^/]+\/?)?$/.test(
         req.path,
       );
     if (!['GET', 'HEAD'].includes(req.method) || !isPage) return next();

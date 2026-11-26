@@ -54,48 +54,66 @@
           Status
           <p-sortIcon field="status" />
         </th>
-        <th pSortableColumn="createdAtSort" scope="col">
+        <th pSortableColumn="createdAt" scope="col">
           User Since
-          <p-sortIcon field="createdAtSort" />
+          <p-sortIcon field="createdAt" />
         </th>
-        <th pSortableColumn="lastActiveAtSort" scope="col">
+        <th pSortableColumn="lastActiveAt" scope="col">
           Last active
-          <p-sortIcon field="lastActiveAtSort" />
+          <p-sortIcon field="lastActiveAt" />
         </th>
         <th scope="col"><span class="sr-only">Actions</span></th>
       </tr>
       <tr class="filter-row">
         <th scope="col">
-          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="identitySearch" matchMode="contains">
-            <ng-template #filter let-filter="filterCallback">
-              <input (input)="filter(filtersForm.controls.user.value.trim())" [formControl]="filtersForm.controls.user"
-                     aria-label="Filter by name or email"
-                     pInputText
-                     pSize="small" placeholder="Name or email" />
-            </ng-template>
-          </p-columnFilter>
+          <span class="sr-only">No user column filter</span>
         </th>
         <th scope="col">
           <span class="sr-only">No contacts filter</span>
         </th>
         <th scope="col">
-          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="role" matchMode="equals">
+          <p-columnFilter
+            [showClearButton]="false"
+            [showMenu]="false"
+            field="role"
+            matchMode="equals"
+          >
             <ng-template #filter let-filter="filterCallback">
-              <p-select (onChange)="filter($event.value)" [formControl]="filtersForm.controls.role" [options]="roles"
-                        [showClear]="true" appendTo="body"
-                        ariaLabel="Filter by role" optionLabel="label" optionValue="value"
-                        placeholder="Any role" size="small" />
+              <p-select
+                (onChange)="filter($event.value)"
+                [formControl]="filtersForm.controls.role"
+                [options]="roles"
+                [showClear]="true"
+                appendTo="body"
+                ariaLabel="Filter by role"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Any role"
+                size="small"
+              />
             </ng-template>
           </p-columnFilter>
         </th>
         <th scope="col">
-          <p-columnFilter [showClearButton]="false" [showMenu]="false" field="status" matchMode="equals">
+          <p-columnFilter
+            [showClearButton]="false"
+            [showMenu]="false"
+            field="status"
+            matchMode="equals"
+          >
             <ng-template #filter let-filter="filterCallback">
-              <p-select (onChange)="filter($event.value)" [formControl]="filtersForm.controls.status"
-                        [options]="statuses"
-                        [showClear]="true" appendTo="body"
-                        ariaLabel="Filter by status" optionLabel="label" optionValue="value"
-                        placeholder="Any status" size="small" />
+              <p-select
+                (onChange)="filter($event.value)"
+                [formControl]="filtersForm.controls.status"
+                [options]="statuses"
+                [showClear]="true"
+                appendTo="body"
+                ariaLabel="Filter by status"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Any status"
+                size="small"
+              />
             </ng-template>
           </p-columnFilter>
         </th>
@@ -113,11 +131,17 @@
             </span>
             <div class="identity">
               @if (user.id) {
-                <a [routerLink]="['/profile', user.id]" class="identity-name">{{ user.name || user.email }}</a>
+                <a [routerLink]="['/profile', user.id]" class="identity-name"
+                >{{ user.name || user.email }}</a
+                >
               } @else {
                 <span class="identity-name">{{ user.name || user.email }}</span>
                 @if (user.invitedBy) {
-                  <a [routerLink]="['/profile', user.invitedBy]" class="identity-name">Invited by</a>
+                  <a
+                    [routerLink]="['/profile', user.invitedBy]"
+                    class="identity-name"
+                  >{{ (data() | invitedByUser: user.invitedBy) }}</a
+                  >
                 }
               }
               @if (user.name) {

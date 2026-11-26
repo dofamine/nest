@@ -1,0 +1,82 @@
+<article class="schools-panel" aria-labelledby="school-title">
+  <a routerLink="/schools">← All schools</a>
+  <header>
+    <div>
+      <h1 id="school-title">{{ school().name }} (#{{ school().number }})</h1>
+      <p class="muted">School details</p>
+    </div>
+    <p-button
+      (onClick)="openCreateSchool()"
+      [disabled]="creatingSchool()"
+      icon="pi pi-plus"
+      label="Add school"
+      type="button"
+    />
+  </header>
+  <app-school-create-dialog
+    [(visible)]="createSchoolVisible"
+    [saving]="creatingSchool()"
+    [error]="createSchoolError()"
+    (submitted)="createSchool($event)"
+  />
+  <dl class="details">
+    <div>
+      <dt>School name</dt>
+      <dd>{{ school().name }}</dd>
+    </div>
+    <div>
+      <dt>School number</dt>
+      <dd>{{ school().number }}</dd>
+    </div>
+    <div>
+      <dt>Plesso</dt>
+      <dd>{{ school().plesso }}</dd>
+    </div>
+    <div>
+      <dt>Address</dt>
+      <dd>{{ school().address }}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd>
+        @if (school().email) {
+        <a [href]="'mailto:' + school().email">{{ school().email }}</a> } @else
+        { — }
+      </dd>
+    </div>
+    <div>
+      <dt>Phone number</dt>
+      <dd>
+        @if (school().phoneNumber; as phone) {
+          <a [href]="phone | telHref">{{ phone }}</a>
+        } @else { — }
+      </dd>
+    </div>
+    <div class="full-width">
+      <dt>Notes</dt>
+      <dd class="notes">{{ school().notes || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Created</dt>
+      <dd>{{ school().createdAt | date: 'medium' }}</dd>
+    </div>
+    <div>
+      <dt>School ID</dt>
+      <dd>{{ school().id }}</dd>
+    </div>
+  </dl>
+  <section aria-labelledby="school-patients-title">
+    <h2 id="school-patients-title">Assigned patients</h2>
+    <ul>
+      @for (patient of school().patients; track patient.id) {
+      <li>
+        <a [routerLink]="['/patients', patient.id]"
+          >{{ patient.name }} {{ patient.surname }}</a
+        >
+      </li>
+      } @empty {
+      <li class="muted">No patients assigned.</li>
+      }
+    </ul>
+  </section>
+</article>

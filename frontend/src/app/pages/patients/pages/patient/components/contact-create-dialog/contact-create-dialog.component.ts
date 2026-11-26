@@ -1,0 +1,81 @@
+import { Component, input, output } from '@angular/core';
+import {
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { DateInputComponent } from '../../../../../../shared/components/date-input/date-input.component';
+import { PhoneInputComponent } from '../../../../../../shared/components/phone-input/phone-input.component';
+import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
+import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
+import { dateFormatValidator } from '../../../../../../shared/validators/dateFormatValidator';
+import { ICreateContact } from '../../../../../../core/models/contact.model';
+import { TContactForm } from './contact-create-dialog.model';
+
+@Component({
+  selector: 'app-contact-create-dialog',
+  imports: [
+    ReactiveFormsModule,
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    DateInputComponent,
+    PhoneInputComponent,
+    ControlErrorPipe,
+  ],
+  templateUrl: './contact-create-dialog.component.html',
+  styleUrl: './contact-create-dialog.component.css',
+})
+export class ContactCreateDialogComponent {
+  // Dialog state and patient page actions.
+  readonly saving = input(false);
+  readonly closed = output<void>();
+  readonly submitted = output<ICreateContact>();
+
+  // Contact fields and validation.
+  readonly form: FormGroup<TContactForm>;
+
+  constructor(private readonly builder: NonNullableFormBuilder) {
+    this.form = this.initializeForm();
+  }
+
+  submit(): void {
+    if (this.saving()) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    const values = this.form.getRawValue();
+    this.submitted.emit({
+      ...values,
+      whatsappNumber: values.whatsappNumber.trim() || null,
+      fiscalCode: values.fiscalCode.trim() || null,
+      notes: values.notes.trim() || null,
+    });
+  }
+
+  private initializeForm(): FormGroup<TContactForm> {
+    const phone = Validators.pattern(/^\+?\d[\d\s()-]{5,29}$/);
+
+    return this.builder.group({
+      name: createRequiredTextControl(100),
+      surname: createRequiredTextControl(100),
+      birthPlace: createRequiredTextControl(150),
+      birthday: ['', [Validators.required, dateFormatValidator]],
+      profession: createRequiredTextControl(150),
+      phoneNumber: ['', [Validators.required, phone]],
+      email: [
+        '',
+        [Validators.required, Validators.email, Validators.maxLength(254)],
+      ],
+      relation: createRequiredTextControl(150),
+      whatsappNumber: ['', phone],
+      fiscalCode: ['', Validators.maxLength(32)],
+      notes: ['', Validators.maxLength(5000)],
+    });
+  }
+}

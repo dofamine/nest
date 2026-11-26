@@ -1,0 +1,60 @@
+<article class="contact-card">
+  <header>
+    <h3>{{ contact().name }} {{ contact().surname }}</h3>
+    @if (removable()) {
+      <p-button
+        (onClick)="removed.emit()"
+        [ariaLabel]="
+          'Remove ' + contact().name + ' ' + contact().surname + ' from patient'
+        "
+        [disabled]="disabled()"
+        [text]="true"
+        icon="pi pi-trash"
+        severity="danger"
+        type="button"
+      />
+    }
+  </header>
+  <dl>
+    <div>
+      <dt>Relation</dt>
+      <dd>{{ contact().relation }}</dd>
+    </div>
+    <div>
+      <dt>Place of birth</dt>
+      <dd>{{ contact().birthPlace }}</dd>
+    </div>
+    <div>
+      <dt>Birthday</dt>
+      <dd>{{ contact().birthday | date: 'mediumDate' : 'UTC' }}</dd>
+    </div>
+    <div>
+      <dt>Profession</dt>
+      <dd>{{ contact().profession }}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd>{{ contact().email || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Phone</dt>
+      <dd>{{ contact().phoneNumber || '—' }}</dd>
+    </div>
+    <div>
+      <dt>WhatsApp number</dt>
+      <dd>{{ contact().whatsappNumber || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Fiscal code</dt>
+      <dd>{{ contact().fiscalCode || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Created</dt>
+      <dd>{{ contact().createdAt | date: 'medium' }}</dd>
+    </div>
+    <div class="notes">
+      <dt>Notes</dt>
+      <dd>{{ contact().notes || '—' }}</dd>
+    </div>
+  </dl>
+</article>

@@ -1,0 +1,34 @@
+h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+header {
+    margin-bottom: 24px;
+}
+
+.school-row {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.school-row app-school-card,
+.school-row p-select {
+    flex: 0 0 40vw;
+    width: 40vw;
+    min-width: 0;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.patient-school-title {
+    margin-top: 20px;
+}

@@ -1,0 +1,54 @@
+<section aria-labelledby="patient-school-title">
+  <header>
+    <h2 class="patient-school-title">School *</h2>
+    <p class="muted">Select or add a school to save the student.</p>
+  </header>
+  @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+    <button (click)="loadSchools()" type="button">
+      Retry loading schools
+    </button>
+  }
+  <div class="school-row">
+    @if (selectedSchool(); as school) {
+      <app-school-card
+        (removed)="changed.emit(null)"
+        [removable]="true"
+        [school]="school"
+      />
+    } @else {
+      @if (options(); as schoolOptions) {
+        <label class="sr-only" for="patient-school-select">School</label>
+        <p-select
+          (onChange)="selectSchool($event.value)"
+          [filter]="true"
+          [options]="schoolOptions"
+          appendTo="body"
+          emptyFilterMessage="No schools found."
+          emptyMessage="No schools found."
+          filterBy="displayName"
+          filterPlaceholder="Name, number, email or phone"
+          inputId="patient-school-select"
+          optionLabel="displayName"
+          optionValue="id"
+          placeholder="Select a school"
+        />
+      } @else if (!error()) {
+        <p>Loading schools…</p>
+      }
+      <p-button
+        (onClick)="onCreateNewSchool()"
+        [disabled]="creatingSchool()"
+        icon="pi pi-plus"
+        label="Add school"
+        type="button"
+      />
+    }
+  </div>
+  <app-school-create-dialog
+    (submitted)="createSchool($event)"
+    [(visible)]="isCreateSchoolModalShown"
+    [error]="createSchoolError()"
+    [saving]="creatingSchool()"
+  />
+</section>

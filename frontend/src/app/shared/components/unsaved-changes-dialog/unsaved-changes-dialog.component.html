@@ -1,0 +1,16 @@
+<p>
+  Your changes have not been saved. Stay to keep editing or discard them and
+  leave.
+</p>
+<div class="dialog-actions">
+  <p-button
+    (onClick)="dialog.close(false)"
+    label="Stay"
+    severity="secondary"
+  />
+  <p-button
+    (onClick)="dialog.close(true)"
+    label="Discard changes"
+    severity="danger"
+  />
+</div>

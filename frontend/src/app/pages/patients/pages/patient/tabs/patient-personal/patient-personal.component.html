@@ -1,0 +1,147 @@
+<p class="muted">Fields marked * are required.</p>
+<form
+  [formGroup]="form()"
+>
+  @let controls = form().controls;
+  <div class="patient-fields">
+    <div class="patient-field">
+      @let nameError = (controls.name.dirty || controls.name.touched)
+        ? (controls.name.errors | controlError) : '';
+
+      <label for="patient-name">First name *</label>
+      <input [invalid]="!!nameError" formControlName="name"
+             id="patient-name" pInputText
+             type="text"
+      />
+      @if (nameError) {
+        <small class="field-error" id="patient-error-name" role="alert">{{ nameError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let surnameError = (controls.surname.dirty || controls.surname.touched)
+        ? (controls.surname.errors | controlError) : '';
+
+      <label for="patient-surname">Last name *</label>
+      <input [invalid]="!!surnameError" formControlName="surname"
+             id="patient-surname" pInputText
+             type="text"
+      />
+      @if (surnameError) {
+        <small class="field-error" id="patient-error-surname" role="alert">{{ surnameError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let fiscalCodeError = (controls.fiscalCode.dirty || controls.fiscalCode.touched)
+        ? (controls.fiscalCode.errors | controlError) : '';
+
+      <label for="patient-fiscalCode">Fiscal code *</label>
+      <input [invalid]="!!fiscalCodeError" formControlName="fiscalCode"
+             id="patient-fiscalCode" pInputText
+             type="text"
+      />
+      @if (fiscalCodeError) {
+        <small class="field-error" id="patient-error-fiscalCode" role="alert">{{ fiscalCodeError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let residentAddressError = (controls.residentAddress.dirty || controls.residentAddress.touched)
+        ? (controls.residentAddress.errors | controlError) : '';
+
+      <label for="patient-residentAddress">Resident address *</label>
+      <input [invalid]="!!residentAddressError" formControlName="residentAddress"
+             id="patient-residentAddress" pInputText
+             type="text"
+      />
+      @if (residentAddressError) {
+        <small class="field-error" id="patient-error-residentAddress" role="alert">{{ residentAddressError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
+        ? (controls.livingAddress.errors | controlError) : '';
+
+      <label for="patient-livingAddress">Living address *</label>
+      <input [invalid]="!!livingAddressError" formControlName="livingAddress"
+             id="patient-livingAddress" pInputText
+             type="text"
+      />
+      @if (livingAddressError) {
+        <small class="field-error" id="patient-error-livingAddress" role="alert">{{ livingAddressError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let birthdayError = (controls.birthday.dirty || controls.birthday.touched)
+        ? (controls.birthday.errors | controlError) : '';
+
+      <label for="patient-birthday">Birthday *</label>
+      <app-date-input [invalid]="!!birthdayError"
+                      autocomplete="bday"
+                      formControlName="birthday"
+                      inputId="patient-birthday"
+      />
+      @if (birthdayError) {
+        <small class="field-error" id="patient-error-birthday" role="alert">{{ birthdayError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
+        ? (controls.birthPlace.errors | controlError) : '';
+
+      <label for="patient-birthPlace">Birth place *</label>
+      <input [invalid]="!!birthPlaceError" formControlName="birthPlace"
+             id="patient-birthPlace" pInputText
+             type="text"
+      />
+      @if (birthPlaceError) {
+        <small class="field-error" id="patient-error-birthPlace" role="alert">{{ birthPlaceError }}</small>
+      }
+    </div>
+  </div>
+  <hr class="personal-info-divider" />
+  <h3>Optional information</h3>
+  <div class="patient-fields">
+    <div class="patient-field">
+      @let phoneNumberError = (controls.phoneNumber.dirty || controls.phoneNumber.touched)
+        ? (controls.phoneNumber.errors | controlError) : '';
+
+      <label for="patient-phoneNumber">Phone number</label>
+      <app-phone-input [invalid]="!!phoneNumberError"
+                       formControlName="phoneNumber"
+                       inputId="patient-phoneNumber"
+      />
+
+      @if (phoneNumberError) {
+        <small class="field-error" id="patient-error-phoneNumber" role="alert">{{ phoneNumberError }}</small>
+      }
+    </div>
+    <div class="patient-field">
+      @let emailError = (controls.email.dirty || controls.email.touched)
+        ? (controls.email.errors | controlError) : '';
+
+      <label for="patient-email">Email</label>
+      <input [invalid]="!!emailError" formControlName="email"
+             id="patient-email" pInputText
+             type="email"
+      />
+
+      @if (emailError) {
+        <small class="field-error" id="patient-error-email" role="alert">{{ emailError }}</small>
+      }
+    </div>
+    <div class="patient-field full-width">
+      @let notesError = (controls.notes.dirty || controls.notes.touched)
+        ? (controls.notes.errors | controlError) : '';
+
+      <label for="patient-notes">Personal notes</label>
+      <textarea [invalid]="!!notesError"
+                formControlName="notes" id="patient-notes"
+                pTextarea
+                rows="4"
+      ></textarea>
+
+      @if (notesError) {
+        <small class="field-error" id="patient-error-notes" role="alert">{{ notesError }}</small>
+      }
+    </div>
+  </div>
+</form>

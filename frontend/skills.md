@@ -12,6 +12,27 @@ Architecture:
 - use reactive forms in the application
 - use folder segregation to keep clean structure of the project
 
+Feature routes and page structure:
+
+- group each resource under one plural URL prefix, such as `/patients`, `/contacts`, or `/schools`;
+  use `/patients/:id` for details and `/patients/new` for a dedicated creation page
+- define each feature's routes in its own `{feature}.routes.ts`, exporting `{feature}Routes`,
+  such as `patients.routes.ts` and `patientsRoutes`
+- application-level routes should register the feature prefix once and lazy-load its route file
+  with `loadChildren`; keep list, detail, and creation route definitions inside that feature
+- define the list as `path: ''` with `pathMatch: 'full'`; put specific paths such as `new` before
+  parameterized paths such as `:id` so they are not interpreted as resource IDs
+- lazy-load each routed page with `loadComponent`; colocate its resolvers, guards, and page title
+  configuration on the relevant route in the feature route file
+- keep the list page at the feature root and nest detail pages under `pages/{resource}/`,
+  for example `patients/pages/patient/patient.component.ts`
+- encapsulate components used only by a nested page inside that page's `components/` folder,
+  for example `patients/pages/patient/components/patient-contacts/`; keep its config and models
+  alongside the page. Use `shared/` for components reused across features
+- when reorganizing routes, update all router links, programmatic navigation, resolver redirects,
+  and affected imports together; preserve guards, resolver data keys, and route titles
+- verify that no obsolete route references remain and run the frontend build after route changes
+
 Component contracts and action flows:
 
 - presentation components emit user intent; smart parents decide how to execute it
@@ -49,6 +70,8 @@ State and presentation configuration:
 
 General code structure:
 
+- make space between logical parts of the code such as: after block of defining variables, before and after if, try,
+  switch block, before return keyword etc.
 - name method after its business logic like: getUsers, onSubmit, setValue etc.
 - decompose conditional construction by business scenario. For example, `getMenuItems()` selects
   between `getRegisteredMenuItems(user)` and `getInvitedUserMenuItems()`; each builder owns the
@@ -82,9 +105,11 @@ Forms:
 - use typed forms with defined interfaces
 - define forms in dedicated initializer methods, including controls, default values, disabled states, and validators;
   properties or computed signals should call those methods instead of defining forms inline
+- form interfaces has to be inside the component
 
 Templates:
 
-- should not be greater than 150 - 200 lines
+- do not use aria attributes
+- should not be greater than 150 lines
 - should not be overloaded with logic
-- use pipes to transform data never call methods from the component to display value
+- use pipes to transform data never call methods from the component to transform values

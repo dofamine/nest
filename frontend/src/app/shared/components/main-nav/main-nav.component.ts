@@ -30,6 +30,13 @@ import { UserService } from '../../../core/services/user.service';
         ariaCurrentWhenActive="page"
         ><i class="pi pi-heart" aria-hidden="true"></i> Patients</a
       >
+      <a
+        routerLink="/schools"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <i class="pi pi-building" aria-hidden="true"></i> Schools
+      </a>
     </nav>
   `,
 })

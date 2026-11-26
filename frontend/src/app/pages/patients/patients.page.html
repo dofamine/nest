@@ -1,0 +1,175 @@
+<section aria-labelledby="patients-title" class="patients-panel">
+  <header>
+    <h1 id="patients-title">Patients</h1>
+  </header>
+  <div [formGroup]="filtersForm" class="patients-toolbar">
+    <div class="search-field">
+      <i aria-hidden="true" class="pi pi-search"></i>
+      <input
+        (input)="patientsTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
+        aria-label="Search patients by name, fiscal code, email or school"
+        formControlName="search"
+        maxlength="200"
+        pInputText
+        placeholder="Search patients"
+      />
+    </div>
+    <p-button
+      (onClick)="clearFilters(patientsTable)"
+      [outlined]="true"
+      icon="pi pi-filter-slash"
+      label="Clear filters"
+    />
+    <p-button
+      icon="pi pi-plus"
+      label="Create patient"
+      routerLink="/patients/new"
+    />
+  </div>
+  @if (isDataLoadingFailed()) {
+    <div class="page-feedback" role="alert">
+      <span>Patients could not be loaded.</span>
+      <p-button
+        (onClick)="getPatients()"
+        [disabled]="isDataLoading()"
+        [text]="true"
+        label="Retry"
+      />
+    </div>
+  }
+  <div
+    [attr.aria-busy]="isDataLoading()"
+    aria-label="Patients table"
+    class="patients-scroll"
+    role="region"
+    tabindex="0"
+  >
+    <p-table
+      #patientsTable
+      [globalFilterFields]="['displayName', 'fiscalCode', 'email', 'school.name']"
+      [loading]="isDataLoading()"
+      [scrollable]="true"
+      [value]="tablePatients()"
+      dataKey="id"
+      scrollHeight="flex"
+    >
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="displayName" scope="col">
+            Patient
+            <p-sortIcon field="displayName" />
+          </th>
+          <th pSortableColumn="birthday" scope="col">
+            Birthday
+            <p-sortIcon field="birthday" />
+          </th>
+          <th pSortableColumn="treatmentsTypes" scope="col">
+            Treatment
+            <p-sortIcon field="treatmentsTypes" />
+          </th>
+          <th pSortableColumn="activity" scope="col">
+            Activity
+            <p-sortIcon field="activity" />
+          </th>
+          <th pSortableColumn="school.name" scope="col">
+            School
+            <p-sortIcon field="school.name" />
+          </th>
+          <th pSortableColumn="createdAt" scope="col">
+            Patient since
+            <p-sortIcon field="createdAt" />
+          </th>
+        </tr>
+        <!--        <tr class="filter-row">-->
+        <!--          <th scope="col"></th>-->
+        <!--          <th scope="col"></th>-->
+        <!--          <th scope="col">-->
+        <!--            <p-columnFilter-->
+        <!--              [showClearButton]="false"-->
+        <!--              [showMenu]="false"-->
+        <!--              field="treatmentTypes"-->
+        <!--              matchMode="contains"-->
+        <!--            >-->
+        <!--              <ng-template #filter let-filter="filterCallback">-->
+        <!--                <p-multi-select-->
+        <!--                  (onChange)="filter($event.value)"-->
+        <!--                  (onClear)="filter('')"-->
+        <!--                  [formControl]="filtersForm.controls.treatment"-->
+        <!--                  [options]="treatments"-->
+        <!--                  [showClear]="true"-->
+        <!--                  appendTo="body"-->
+        <!--                  ariaLabel="Filter by treatment"-->
+        <!--                  optionLabel="label"-->
+        <!--                  optionValue="value"-->
+        <!--                  placeholder="Any treatment"-->
+        <!--                  size="small"-->
+        <!--                />-->
+        <!--              </ng-template>-->
+        <!--            </p-columnFilter>-->
+        <!--          </th>-->
+        <!--          <th scope="col">-->
+        <!--            <p-columnFilter-->
+        <!--              [showClearButton]="false"-->
+        <!--              [showMenu]="false"-->
+        <!--              field="activity"-->
+        <!--              matchMode="equals"-->
+        <!--            >-->
+        <!--              <ng-template #filter let-filter="filterCallback">-->
+        <!--                <p-select-->
+        <!--                  (onChange)="filter($event.value)"-->
+        <!--                  [formControl]="filtersForm.controls.activity"-->
+        <!--                  [options]="activities"-->
+        <!--                  [showClear]="true"-->
+        <!--                  appendTo="body"-->
+        <!--                  ariaLabel="Filter by activity"-->
+        <!--                  optionLabel="label"-->
+        <!--                  optionValue="value"-->
+        <!--                  placeholder="Any activity"-->
+        <!--                  size="small"-->
+        <!--                />-->
+        <!--              </ng-template>-->
+        <!--            </p-columnFilter>-->
+        <!--          </th>-->
+        <!--          <th scope="col">-->
+        <!--            <span class="sr-only">No school column filter</span>-->
+        <!--          </th>-->
+        <!--          <th scope="col">-->
+        <!--            <span class="sr-only">No patient-since filter</span>-->
+        <!--          </th>-->
+        <!--        </tr>-->
+      </ng-template>
+
+      <ng-template #body let-patient>
+        <tr>
+          <td>
+            <div class="identity">
+              <a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a>
+              <span class="muted">{{ patient.fiscalCode }}</span>
+            </div>
+          </td>
+          <td class="date-cell">
+            {{ (patient.birthday | date: 'MMM d, y') || '—' }}
+          </td>
+          <td>{{ patient.treatmentTypes | treatmentLabel }}</td>
+          <td>{{ patient.activity | activityLabel }}</td>
+          <td>{{ patient.school ? patient.school.name + ' | №' + patient.school.number : '—' }}</td>
+          <td class="date-cell">{{ patient.createdAt | date: 'MMM d, y' }}</td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td class="empty-state" colspan="7">
+            @if (isDataLoading()) {
+              Loading patients…
+            } @else if (isDataLoadingFailed()) {
+              Patients are unavailable. Please retry.
+            } @else {
+              No patients found.
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</section>

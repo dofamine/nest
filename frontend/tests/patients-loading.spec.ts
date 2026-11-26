@@ -1,0 +1,135 @@
+import '@angular/compiler';
+import {
+  createEnvironmentInjector,
+  DestroyRef,
+  type EnvironmentInjector,
+  runInInjectionContext,
+} from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import type { Table } from 'primeng/table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  IPatientPreview,
+  PatientPreviewModel,
+} from '../src/app/core/models/patient.model';
+import { NotificationService } from '../src/app/core/services/notification.service';
+import { PatientService } from '../src/app/core/services/patient.service';
+import { PatientsPage } from '../src/app/pages/patients/patients.page';
+
+describe('Patients loading', async () => {
+  let injector: EnvironmentInjector;
+  let page: PatientsPage;
+  let requests: {
+    resolve: (items: IPatientPreview[]) => void;
+    reject: (error: Error) => void;
+  }[];
+  let notify: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    requests = [];
+    notify = vi.fn();
+    const service = {
+      getPatients: () =>
+        new Promise<IPatientPreview[]>((resolve, reject) => {
+          requests.push({ resolve, reject });
+        }),
+    };
+    injector = createEnvironmentInjector(
+      [],
+      null as unknown as EnvironmentInjector,
+    );
+    page = runInInjectionContext(
+      injector,
+      () =>
+        new PatientsPage(
+          service as unknown as PatientService,
+          { error: notify } as unknown as NotificationService,
+          new FormBuilder().nonNullable,
+          injector.get(DestroyRef),
+        ),
+    );
+    page.ngOnInit();
+  });
+
+  afterEach(() => {
+    if (!injector.destroyed) injector.destroy();
+    vi.useRealTimers();
+  });
+
+  async function finish(index: number, items: IPatientPreview[]) {
+    requests[index].resolve(items);
+    await Promise.resolve();
+  }
+
+  it('loads the full list once and ignores duplicate loading requests', async () => {
+    page.getPatients();
+    expect(requests).toHaveLength(1);
+    const items = Array.from(
+      { length: 120 },
+      (_, i) => new PatientPreviewModel({ id: String(i) }),
+    );
+    await finish(0, items);
+    expect(page.data()).toHaveLength(120);
+    expect(page.tablePatients()).toHaveLength(120);
+    expect(page.isDataLoading()).toBe(false);
+  });
+
+  it('provides the display name and preserves dates for native table filtering and sorting', async () => {
+    await finish(0, [
+      new PatientPreviewModel({
+        id: 'patient',
+        name: 'Mario',
+        surname: 'Rossi',
+        fiscalCode: 'ABC123',
+        email: 'mario@example.com',
+        birthday: '2000-01-02',
+        createdAt: '2026-11-20T10:00:00Z',
+      }),
+      new PatientPreviewModel({ id: 'empty' }),
+    ]);
+    expect(page.tablePatients()[0]).toMatchObject({
+      displayName: 'Rossi Mario',
+      birthday: '2000-01-02',
+      createdAt: '2026-11-20T10:00:00Z',
+    });
+    expect(page.tablePatients()[1]).toMatchObject({
+      birthday: '',
+      createdAt: '',
+    });
+    expect(requests).toHaveLength(1);
+  });
+
+  it('clears both the form controls and the native table state', () => {
+    page.filtersForm.patchValue({ search: 'Mario' });
+    const clear = vi.fn();
+    page['clearFilters']({ clear } as unknown as Table);
+    expect(page.filtersForm.getRawValue()).toEqual({
+      search: '',
+      treatment: null,
+      activity: null,
+    });
+    expect(clear).toHaveBeenCalledOnce();
+    expect(requests).toHaveLength(1);
+  });
+
+  it('allows retrying after an error', async () => {
+    requests[0].reject(new Error('Unavailable'));
+    await Promise.resolve();
+    expect(page.isDataLoadingFailed()).toBe(true);
+    expect(page.isDataLoading()).toBe(false);
+    expect(notify).toHaveBeenCalledOnce();
+    page.getPatients();
+    expect(page.isDataLoadingFailed()).toBe(false);
+    await finish(1, [new PatientPreviewModel({ id: 'saved' })]);
+    expect(page.data().map((item) => item.id)).toEqual(['saved']);
+  });
+
+  it('ignores resolved requests after destruction', async () => {
+    injector.destroy();
+    await finish(0, [new PatientPreviewModel({ id: 'stale' })]);
+    page.getPatients();
+    expect(requests).toHaveLength(1);
+    expect(page.data()).toEqual([]);
+  });
+});

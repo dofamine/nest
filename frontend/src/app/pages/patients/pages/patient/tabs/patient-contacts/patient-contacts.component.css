@@ -1,0 +1,13 @@
+.contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: 1rem;
+}
+
+.patient-contacts {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}

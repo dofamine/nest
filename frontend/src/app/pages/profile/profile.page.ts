@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, HostListener, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import {
   FormGroup,
   NonNullableFormBuilder,
@@ -8,10 +8,9 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { InplaceModule } from 'primeng/inplace';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputMaskModule } from 'primeng/inputmask';
+import { DateInputComponent } from '../../shared/components/date-input/date-input.component';
 import { TextareaModule } from 'primeng/textarea';
 import { IUserProfile } from '../../core/models/profile.model';
 import { IUnsavedChangesPage } from '../../core/guards/unsaved-changes.guard';
@@ -21,22 +20,25 @@ import { errorMessage } from '../../core/utils/error-message';
 import { PROFILE_FIELDS } from './config';
 import { IProfileForm } from './profile.model';
 import { FieldErrorPipe } from './field-error.pipe';
-import { birthdayValidator } from './birthday.validator';
+import { dateFormatValidator } from '../../shared/validators/dateFormatValidator';
+import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
+import { UnsavedChangesDirective } from '../../shared/directives/unsaved-changes.directive';
 import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
 import { WhatsappNumberPipe } from '../../shared/pipes/whatsapp-number-pipe';
 import { TelHrefPipe } from '../../shared/pipes/tel-href-pipe';
 
 @Component({
   selector: 'app-profile-page',
+  providers: [UnsavedChangesService],
   imports: [
     DatePipe,
     FieldErrorPipe,
     ReactiveFormsModule,
     ButtonModule,
-    DialogModule,
+    UnsavedChangesDirective,
     InplaceModule,
     InputTextModule,
-    InputMaskModule,
+    DateInputComponent,
     TextareaModule,
     PhoneInputComponent,
     WhatsappNumberPipe,
@@ -52,16 +54,12 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
   readonly fields = PROFILE_FIELDS;
   readonly form: FormGroup<IProfileForm>;
 
-  // Pending navigation confirmation.
-  readonly showDiscardDialog = signal(false);
-  private pendingNavigation: Promise<boolean> | null = null;
-  private resolveNavigation: ((leave: boolean) => void) | null = null;
-
   constructor(
     private readonly users: UserService,
     private readonly notifications: NotificationService,
     private readonly formBuilder: NonNullableFormBuilder,
     private readonly route: ActivatedRoute,
+    private readonly unsavedChanges: UnsavedChangesService,
   ) {
     this.form = this.initializeProfileForm();
   }
@@ -102,28 +100,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
   }
 
   canLeave(): boolean | Promise<boolean> {
-    if (this.saving()) return false;
-    if (!this.form.dirty) return true;
-    if (this.pendingNavigation) return this.pendingNavigation;
-    this.pendingNavigation = new Promise<boolean>((resolve) => {
-      this.resolveNavigation = resolve;
-    });
-    this.showDiscardDialog.set(true);
-    return this.pendingNavigation;
-  }
-
-  confirmNavigation(leave: boolean): void {
-    this.showDiscardDialog.set(false);
-    this.resolveNavigation?.(leave);
-    this.resolveNavigation = null;
-    this.pendingNavigation = null;
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  preventUnsavedExit(event: BeforeUnloadEvent): void {
-    if (!this.form.dirty) return;
-    event.preventDefault();
-    return;
+    return this.unsavedChanges.canLeave(this.form.dirty, this.saving());
   }
 
   private setProfile(profile: IUserProfile): void {
@@ -145,7 +122,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
       surname: ['', [Validators.maxLength(100), Validators.pattern(/^\D*$/)]],
       phoneNumber: ['', [Validators.minLength(10)]],
       whatsappNumber: ['', [Validators.minLength(10)]],
-      birthday: ['', birthdayValidator],
+      birthday: ['', dateFormatValidator],
       profession: ['', Validators.maxLength(150)],
       aboutMe: ['', Validators.maxLength(2000)],
     });

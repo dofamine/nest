@@ -1,0 +1,34 @@
+@if (patientId()) {
+  <div class="contact-actions">
+    <p-button
+      (onClick)="showAddContactModal.set(true)"
+      [disabled]="saving() || busy()"
+      icon="pi pi-plus"
+      label="Add contact"
+      type="button"
+    />
+  </div>
+  @if (showAddContactModal()) {
+    <app-contact-create-dialog
+      (closed)="showAddContactModal.set(false)"
+      (submitted)="createContact($event)"
+      [saving]="busy()"
+    />
+  }
+  <div class="patient-contacts">
+    @for (contact of contacts().value; track contact.id) {
+      <app-contact-card
+        (removed)="removeContact(contact.id)"
+        [contact]="contact"
+        [disabled]="busy() || saving()"
+        [removable]="true"
+      />
+    } @empty {
+      <p class="muted">No contacts for this patient.</p>
+    }
+  </div>
+} @else {
+  <p class="muted">
+    Create the patient first, then add or create contacts here.
+  </p>
+}

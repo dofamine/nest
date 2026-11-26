@@ -26,6 +26,7 @@ import { InvitationLinkComponent } from './components/invitation-link/invitation
 import { UserActionsMenuComponent } from './components/user-actions-menu/user-actions-menu.component';
 import { IUserActionRequest } from './components/user-actions-menu/user-action.model';
 import { UserContactsComponent } from '../../shared/components/user-contacts/user-contacts.component';
+import { UserByIdPipe } from './pipes/user-by-id-pipe';
 
 @Component({
   selector: 'app-users-page',
@@ -45,6 +46,7 @@ import { UserContactsComponent } from '../../shared/components/user-contacts/use
     UserActionsMenuComponent,
     UpperCasePipe,
     UserContactsComponent,
+    UserByIdPipe,
   ],
   templateUrl: './users.page.html',
   styleUrl: './users.page.css',
@@ -169,18 +171,12 @@ export class UsersPage implements OnInit {
     return this.data().map((user) => ({
       ...user,
       displayName: user.name || user.email || '',
-      identitySearch: `${user.name || ''} ${user.email || ''}`,
-      createdAtSort: user.createdAt ? Date.parse(user.createdAt) : null,
-      lastActiveAtSort: user.lastActiveAt
-        ? Date.parse(user.lastActiveAt)
-        : null,
     }));
   }
 
   private initializeUserFilters(): FormGroup<IUserFiltersForm> {
     return this.formBuilder.group({
       search: '',
-      user: '',
       role: new FormControl<IUser['role'] | null>(null),
       status: new FormControl<IUser['status'] | null>(null),
     });
