@@ -1,10 +1,6 @@
-import {
-  IsDateString,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-} from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
+import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
 
 export class PatientClassDto {
   @IsString()
@@ -17,6 +13,6 @@ export class PatientClassDto {
   @MaxLength(200)
   section?: string | null;
 
-  @IsDateString({ strict: true })
+  @IsDateWithinPastYears(DATE_LIMITS.classDate)
   date: string;
 }

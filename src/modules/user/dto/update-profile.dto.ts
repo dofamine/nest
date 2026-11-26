@@ -1,10 +1,6 @@
-import {
-  IsDateString,
-  IsString,
-  Matches,
-  MaxLength,
-  ValidateIf,
-} from 'class-validator';
+import { IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
+import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
+import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
 
 export class UpdateProfileDto {
   @IsString()
@@ -24,7 +20,7 @@ export class UpdateProfileDto {
   whatsappNumber: string;
 
   @ValidateIf((_object, value) => value !== '')
-  @IsDateString({ strict: true })
+  @IsDateWithinPastYears(DATE_LIMITS.birthday)
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
     message: 'birthday must use the format YYYY-MM-DD',
   })

@@ -1,5 +1,6 @@
 <input
   (blur)="markTouched()"
+  (onUnmaskedChange)="updateDate($event)"
   [attr.aria-describedby]="ariaDescribedBy()"
   [attr.aria-invalid]="invalid()"
   [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel()"
@@ -11,7 +12,7 @@
   [invalid]="invalid()"
   [placeholder]="placeholder()"
   inputmode="numeric"
-  pInputMask="9999-99-99"
+  pInputMask="99-99-9999"
   pInputText
   type="text"
 />

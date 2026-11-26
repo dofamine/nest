@@ -7,7 +7,9 @@ export class ControlErrorPipe implements PipeTransform {
     if (!errors) return '';
     if (errors['required']) return 'This field is required.';
     if (errors['email']) return 'Enter a valid email address.';
-    if (errors['birthday']) return 'Enter a valid date.';
+    if (errors['date']) return 'Enter a valid date in DD-MM-YYYY format.';
+    if (errors['dateRange'])
+      return `Enter a date between today and ${errors['dateRange'].maxYears} years ago.`;
     if (errors['maxlength'])
       return `Use no more than ${errors['maxlength'].requiredLength} characters.`;
     return 'Enter a valid value.';

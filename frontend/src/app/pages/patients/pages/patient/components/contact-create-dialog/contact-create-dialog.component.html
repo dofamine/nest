@@ -58,8 +58,9 @@
         }
       </div>
       <div class="field">
-        @let birthdayError = (controls.birthday.dirty || controls.birthday.touched)
-          ? (controls.birthday.errors | controlError) : '';
+        @let birthday = controls.birthday;
+        @let birthdayError = (birthday.dirty || birthday.touched || birthday.value)
+          ? (birthday.errors | controlError) : '';
         <label for="contact-birthday">Birthday *</label>
         <app-date-input [ariaDescribedBy]="birthdayError ? 'contact-birthday-error' : null" [invalid]="!!birthdayError"
                         ariaLabel="Birthday"

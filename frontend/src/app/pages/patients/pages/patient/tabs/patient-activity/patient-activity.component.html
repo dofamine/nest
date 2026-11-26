@@ -52,8 +52,9 @@
           }
         </div>
         <div class="patient-field">
-          @let classDateError = (student.classDate.dirty || student.classDate.touched)
-            ? (student.classDate.errors | controlError) : '';
+          @let classDate = student.classDate;
+          @let classDateError = (classDate.dirty || classDate.touched || classDate.value)
+            ? (classDate.errors | controlError) : '';
 
           <label for="patient-classDate">Class date *</label>
           <app-date-input [invalid]="!!classDateError"

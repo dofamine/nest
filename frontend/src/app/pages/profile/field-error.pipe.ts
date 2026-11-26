@@ -11,8 +11,11 @@ export class FieldErrorPipe implements PipeTransform {
   ): string | null {
     if (!errors || !showError) return null;
 
-    if (errors['birthday']) {
-      return 'Enter a valid birthday in the format YYYY-MM-DD.';
+    if (errors['date']) {
+      return 'Enter a valid birthday in DD-MM-YYYY format.';
+    }
+    if (errors['dateRange']) {
+      return `Enter a date between today and ${errors['dateRange'].maxYears} years ago.`;
     }
 
     if (errors['maxlength']) {

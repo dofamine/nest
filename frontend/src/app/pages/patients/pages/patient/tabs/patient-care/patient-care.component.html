@@ -16,8 +16,9 @@
       }
     </div>
     <div class="patient-field">
-      @let diagnosisDateError = (controls.diagnosisDate.dirty || controls.diagnosisDate.touched)
-        ? (controls.diagnosisDate.errors | controlError) : '';
+      @let diagnosisDate = controls.diagnosisDate;
+      @let diagnosisDateError = (diagnosisDate.dirty || diagnosisDate.touched || diagnosisDate.value)
+        ? (diagnosisDate.errors | controlError) : '';
       <label for="patient-diagnosisDate">Diagnosis date</label>
       <app-date-input [invalid]="!!diagnosisDateError"
                       autocomplete="off"

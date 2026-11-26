@@ -50,7 +50,7 @@
         <div class="profile-fields">
           @for (field of fields; track field.key) {
             @let control = form.controls[field.key];
-            @let validationError = control.errors | fieldError: field : (control.dirty || control.touched);
+            @let validationError = control.errors | fieldError: field : (control.dirty || control.touched || !!control.value);
             <div
               [class.full-width]="field.type === 'textarea'"
               class="profile-field"

@@ -1,5 +1,4 @@
-import { Component, DestroyRef, forwardRef, input, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, forwardRef, input } from '@angular/core';
 import {
   ControlValueAccessor,
   FormControl,
@@ -25,7 +24,7 @@ import { InputTextModule } from 'primeng/inputtext';
 export class DateInputComponent implements ControlValueAccessor {
   private static nextId = 0;
   readonly inputId = input(`date-input-${DateInputComponent.nextId++}`);
-  readonly placeholder = input('YYYY-MM-DD');
+  readonly placeholder = input('DD-MM-YYYY');
   readonly autocomplete = input('off');
   readonly ariaLabel = input('Date');
   readonly ariaLabelledBy = input<string | null>(null);
@@ -36,14 +35,12 @@ export class DateInputComponent implements ControlValueAccessor {
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
-  constructor() {
-    this.control.valueChanges
-      .pipe(takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe((value) => this.onChange(value));
-  }
-
   writeValue(value: string | null): void {
-    this.control.setValue(value ?? '', { emitEvent: false });
+    const displayValue = value?.replace(
+      /^(\d{4})-(\d{2})-(\d{2})$/,
+      '$3-$2-$1',
+    );
+    this.control.setValue(displayValue ?? '', { emitEvent: false });
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -57,6 +54,11 @@ export class DateInputComponent implements ControlValueAccessor {
   setDisabledState(disabled: boolean): void {
     if (disabled) this.control.disable({ emitEvent: false });
     else this.control.enable({ emitEvent: false });
+  }
+
+  updateDate(digits: string): void {
+    // Partial entries stay invalid in the parent form until all digits are entered.
+    this.onChange(digits.replace(/^(\d{2})(\d{2})(\d{4})$/, '$3-$2-$1'));
   }
 
   markTouched(): void {

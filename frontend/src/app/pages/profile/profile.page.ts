@@ -20,7 +20,11 @@ import { errorMessage } from '../../core/utils/error-message';
 import { PROFILE_FIELDS } from './config';
 import { IProfileForm } from './profile.model';
 import { FieldErrorPipe } from './field-error.pipe';
-import { dateFormatValidator } from '../../shared/validators/dateFormatValidator';
+import {
+  dateFormatValidator,
+  dateRangeValidator,
+} from '../../shared/forms/validators/dateFormatValidator';
+import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
 import { UnsavedChangesDirective } from '../../shared/directives/unsaved-changes.directive';
 import { PhoneInputComponent } from '../../shared/forms/phone-input/phone-input.component';
@@ -122,7 +126,10 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
       surname: ['', [Validators.maxLength(100), Validators.pattern(/^\D*$/)]],
       phoneNumber: ['', [Validators.minLength(10)]],
       whatsappNumber: ['', [Validators.minLength(10)]],
-      birthday: ['', dateFormatValidator],
+      birthday: [
+        '',
+        [dateFormatValidator, dateRangeValidator(DATE_LIMITS.birthday)],
+      ],
       profession: ['', Validators.maxLength(150)],
       aboutMe: ['', Validators.maxLength(2000)],
     });

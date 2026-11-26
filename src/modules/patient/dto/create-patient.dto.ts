@@ -1,7 +1,6 @@
 import {
   ArrayMaxSize,
   IsArray,
-  IsDateString,
   IsEmail,
   IsEnum,
   IsNotEmpty,
@@ -15,6 +14,8 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { EActivity, EPatientStatus } from '../../../generated/prisma/enums.js';
+import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
+import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
 import { PatientClassDto } from './patient-class.dto.js';
 import { PatientTreatmentDto } from './patient-treatment.dto.js';
 
@@ -29,7 +30,7 @@ export class CreatePatientDto {
   @Matches(/\S/, { message: 'surname must not be blank' })
   surname: string;
 
-  @IsDateString({ strict: true })
+  @IsDateWithinPastYears(DATE_LIMITS.birthday)
   birthday: string;
 
   @IsString()
@@ -90,9 +91,9 @@ export class CreatePatientDto {
   diagnosis?: string | null;
 
   @IsOptional()
-  @ValidateIf((_object, value) => Boolean(value))
-  @IsDateString({ strict: true })
-  diagnosisDate?: string;
+  @ValidateIf((_object, value) => value !== '')
+  @IsDateWithinPastYears(DATE_LIMITS.diagnosisDate)
+  diagnosisDate?: string | null;
 
   @ValidateIf((_object, value) => value !== undefined)
   @IsArray()

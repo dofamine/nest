@@ -13,7 +13,11 @@ import { DateInputComponent } from '../../../../../../shared/forms/date-input/da
 import { PhoneInputComponent } from '../../../../../../shared/forms/phone-input/phone-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
-import { dateFormatValidator } from '../../../../../../shared/validators/dateFormatValidator';
+import {
+  dateFormatValidator,
+  dateRangeValidator,
+} from '../../../../../../shared/forms/validators/dateFormatValidator';
+import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import { ICreateContact } from '../../../../../../core/models/contact.model';
 import { TContactForm } from './contact-create-dialog.model';
 
@@ -65,7 +69,14 @@ export class ContactCreateDialogComponent {
       name: createRequiredTextControl(100),
       surname: createRequiredTextControl(100),
       birthPlace: createRequiredTextControl(150),
-      birthday: ['', [Validators.required, dateFormatValidator]],
+      birthday: [
+        '',
+        [
+          Validators.required,
+          dateFormatValidator,
+          dateRangeValidator(DATE_LIMITS.birthday),
+        ],
+      ],
       profession: createRequiredTextControl(150),
       phoneNumber: ['', [Validators.required, phone]],
       email: [

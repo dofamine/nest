@@ -4,7 +4,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "paths": {
-      "@prisma-shared/*": ["../src/generated/prisma/*"]
+      "@prisma-shared/*": ["../src/generated/prisma/*"],
+      "@shared-validation/calendar-date-range": ["../src/shared/validation/calendar-date-range.ts"]
     },
     "lib": ["ES2022", "DOM"],
     "strict": true,

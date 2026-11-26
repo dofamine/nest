@@ -1,12 +1,13 @@
 import { Transform } from 'class-transformer';
 import {
-  IsDateString,
   IsEmail,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
 } from 'class-validator';
+import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
+import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -42,7 +43,7 @@ export class CreatePatientContactDto {
   @MaxLength(150)
   relation: string;
 
-  @IsDateString({ strict: true })
+  @IsDateWithinPastYears(DATE_LIMITS.birthday)
   birthday: string;
 
   @Transform(trim)

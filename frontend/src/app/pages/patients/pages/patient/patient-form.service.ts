@@ -16,7 +16,11 @@ import {
   TUpdatePatientPayload,
 } from '../../../../core/models/patient.model';
 import { createRequiredTextControl } from '../../../../shared/forms/required-text-control';
-import { dateFormatValidator } from '../../../../shared/validators/dateFormatValidator';
+import {
+  dateFormatValidator,
+  dateRangeValidator,
+} from '../../../../shared/forms/validators/dateFormatValidator';
+import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import {
   IPatientForm,
   IPatientStudentForm,
@@ -162,7 +166,14 @@ export class PatientFormService {
       name: createRequiredTextControl(100),
       surname: createRequiredTextControl(100),
       fiscalCode: this.getFiscalCodeControl(),
-      birthday: ['', [Validators.required, dateFormatValidator]],
+      birthday: [
+        '',
+        [
+          Validators.required,
+          dateFormatValidator,
+          dateRangeValidator(DATE_LIMITS.birthday),
+        ],
+      ],
       email: ['', [Validators.email, Validators.maxLength(254)]],
       residentAddress: createRequiredTextControl(500),
       livingAddress: createRequiredTextControl(500),
@@ -170,7 +181,10 @@ export class PatientFormService {
       phoneNumber: ['', Validators.maxLength(50)],
       profession: ['', Validators.maxLength(200)],
       diagnosis: ['', Validators.maxLength(5000)],
-      diagnosisDate: ['', dateFormatValidator],
+      diagnosisDate: [
+        '',
+        [dateFormatValidator, dateRangeValidator(DATE_LIMITS.diagnosisDate)],
+      ],
       notes: ['', Validators.maxLength(5000)],
       student: this.initializeStudentForm(),
       activity: this.formBuilder.control<EActivity>(EActivity.none),
@@ -183,7 +197,14 @@ export class PatientFormService {
     return this.formBuilder.group({
       class: createRequiredTextControl(200),
       section: ['', Validators.maxLength(200)],
-      classDate: ['', [Validators.required, dateFormatValidator]],
+      classDate: [
+        '',
+        [
+          Validators.required,
+          dateFormatValidator,
+          dateRangeValidator(DATE_LIMITS.classDate),
+        ],
+      ],
       schoolId: new FormControl<string | null>(null, Validators.required),
     });
   }
