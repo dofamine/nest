@@ -10,7 +10,7 @@ import { ICreateSchool, ISchool } from '../../core/models/school.model';
 import { SchoolService } from '../../core/services/school.service';
 import { errorMessage } from '../../core/utils/error-message';
 import { SchoolCreateDialogComponent } from '../../shared/components/school-create-dialog/school-create-dialog.component';
-import { UserContactsComponent } from '../../shared/components/user-contacts/user-contacts.component';
+import { ContactComponent } from '../../shared/components/contact/contact.component';
 
 @Component({
   selector: 'app-schools-page',
@@ -23,7 +23,7 @@ import { UserContactsComponent } from '../../shared/components/user-contacts/use
     InputTextModule,
     MessageModule,
     SchoolCreateDialogComponent,
-    UserContactsComponent,
+    ContactComponent,
   ],
   templateUrl: './schools.page.html',
   styleUrls: ['./schools.page.css', '../../shared/styles/directory-table.css'],

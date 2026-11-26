@@ -12,7 +12,7 @@ import { ACTIVITY_OPTIONS } from '../../../../config';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { DateInputComponent } from '../../../../../../shared/components/date-input/date-input.component';
+import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { IPatientForm } from '../../patient.component';
 import { PatientSchoolComponent } from '../../components/patient-school/patient-school.component';

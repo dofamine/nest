@@ -25,7 +25,7 @@ import { InviteUserComponent } from './components/invite-user/invite-user.compon
 import { InvitationLinkComponent } from './components/invitation-link/invitation-link.component';
 import { UserActionsMenuComponent } from './components/user-actions-menu/user-actions-menu.component';
 import { IUserActionRequest } from './components/user-actions-menu/user-action.model';
-import { UserContactsComponent } from '../../shared/components/user-contacts/user-contacts.component';
+import { ContactComponent } from '../../shared/components/contact/contact.component';
 import { UserByIdPipe } from './pipes/user-by-id-pipe';
 
 @Component({
@@ -45,7 +45,7 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
     InvitationLinkComponent,
     UserActionsMenuComponent,
     UpperCasePipe,
-    UserContactsComponent,
+    ContactComponent,
     UserByIdPipe,
   ],
   templateUrl: './users.page.html',

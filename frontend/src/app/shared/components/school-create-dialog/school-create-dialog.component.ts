@@ -21,7 +21,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { ICreateSchool } from '../../../core/models/school.model';
 import { createRequiredTextControl } from '../../forms/required-text-control';
 import { ControlErrorPipe } from '../../pipes/control-error.pipe';
-import { PhoneInputComponent } from '../phone-input/phone-input.component';
+import { PhoneInputComponent } from '../../forms/phone-input/phone-input.component';
 import { SCHOOL_TEXT_FIELDS } from './school-create-dialog.config';
 
 interface ISchoolForm {

@@ -10,7 +10,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InplaceModule } from 'primeng/inplace';
 import { InputTextModule } from 'primeng/inputtext';
-import { DateInputComponent } from '../../shared/components/date-input/date-input.component';
+import { DateInputComponent } from '../../shared/forms/date-input/date-input.component';
 import { TextareaModule } from 'primeng/textarea';
 import { IUserProfile } from '../../core/models/profile.model';
 import { IUnsavedChangesPage } from '../../core/guards/unsaved-changes.guard';
@@ -23,7 +23,7 @@ import { FieldErrorPipe } from './field-error.pipe';
 import { dateFormatValidator } from '../../shared/validators/dateFormatValidator';
 import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
 import { UnsavedChangesDirective } from '../../shared/directives/unsaved-changes.directive';
-import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
+import { PhoneInputComponent } from '../../shared/forms/phone-input/phone-input.component';
 import { WhatsappNumberPipe } from '../../shared/pipes/whatsapp-number-pipe';
 import { TelHrefPipe } from '../../shared/pipes/tel-href-pipe';
 

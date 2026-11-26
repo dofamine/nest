@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TextareaModule } from 'primeng/textarea';
-import { DateInputComponent } from '../../../../../../shared/components/date-input/date-input.component';
+import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { PatientTreatmentsComponent } from '../../components/patient-treatments/patient-treatments.component';
 import { PatientFormService } from '../../patient-form.service';

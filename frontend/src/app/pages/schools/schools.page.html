@@ -147,7 +147,7 @@
           </div>
         </td>
         <td>{{ school.number }}</td>
-        <td><app-user-contacts [user]="school" /></td>
+        <td><app-contact [contact]="school" /></td>
         <td class="notes">{{ school.notes || '—' }}</td>
         <td class="date-cell">
           {{ (school.createdAt | date: 'MMM d, y') || '—' }}

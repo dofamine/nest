@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PhoneInputComponent } from '../src/app/shared/components/phone-input/phone-input.component';
+import { PhoneInputComponent } from '../src/app/shared/forms/phone-input/phone-input.component';
 
 describe('PhoneInputComponent value accessor', () => {
   let injector: EnvironmentInjector;

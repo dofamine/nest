@@ -1,15 +1,15 @@
 import { Component, input } from '@angular/core';
-import { IContactDetails } from './user-contacts.model';
+import type { IContactDetails } from './contact.model';
 import { TelHrefPipe } from '../../pipes/tel-href-pipe';
 import { WhatsappNumberPipe } from '../../pipes/whatsapp-number-pipe';
 
 @Component({
-  selector: 'app-user-contacts',
+  selector: 'app-contact',
   imports: [TelHrefPipe, WhatsappNumberPipe],
-  templateUrl: './user-contacts.component.html',
-  styleUrl: './user-contacts.component.css',
+  templateUrl: './contact.component.html',
+  styleUrl: './contact.component.css',
 })
-export class UserContactsComponent {
+export class ContactComponent {
   // Contact details supplied by the parent.
-  readonly user = input.required<IContactDetails>();
+  readonly contact = input.required<IContactDetails>();
 }

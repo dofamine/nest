@@ -7,7 +7,8 @@ and follows the application's theme.
 ```ts
 import { FormControl, Validators } from '@angular/forms';
 
-readonly phone = new FormControl('', { nonNullable: true, validators: Validators.required });
+readonly
+phone = new FormControl('', { nonNullable: true, validators: Validators.required });
 ```
 
 ```html
@@ -41,7 +42,7 @@ a unique input ID unless `inputId` is supplied.
 Inputs: `inputId`, `placeholder`, `invalid`, `ariaLabel`, `ariaLabelledBy`, and
 `ariaDescribedBy`. Touched state is reported when either input loses focus.
 
-Country names, flags and dialing prefixes are bundled in `config.ts` from
+Country names, flags and dialing prefixes are bundled in `app/shared/forms/phone-input/config.ts` from
 [mledoze/countries](https://github.com/mledoze/countries), under
 [ODbL-1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Countries without a dialing prefix are shown but disabled. Flags use system
