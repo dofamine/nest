@@ -11,14 +11,14 @@ export class AdminService {
 
   invite(email: string): Promise<string> {
     return firstValueFrom(
-      this.http.post('/admin/invite', { email }, { responseType: 'text' }),
+      this.http.post('/api/admin/invite', { email }, { responseType: 'text' }),
     );
   }
 
   getUsers(): Promise<IUser[]> {
     return firstValueFrom(
       this.http
-        .get<IUser[]>('/admin/users')
+        .get<IUser[]>('/api/admin/users')
         .pipe(map((users) => users.map((user) => new UserModel(user)))),
     );
   }
@@ -26,7 +26,7 @@ export class AdminService {
   getInvitationLinkByMail(email: string): Promise<{ url: string }> {
     return firstValueFrom(
       this.http.get<{ url: string }>(
-        `/admin/invitations/${encodeURIComponent(email)}/link`,
+        `/api/admin/invitations/${encodeURIComponent(email)}/link`,
       ),
     );
   }
@@ -38,20 +38,24 @@ export class AdminService {
       status?: EUserStatus.active | EUserStatus.deactivated;
     },
   ) {
-    return firstValueFrom(this.http.patch(`/admin/${id}`, changes));
+    return firstValueFrom(this.http.patch(`/api/admin/${id}`, changes));
   }
 
   deleteUser(user: IUser): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`/admin/user/${user.id}`));
+    return firstValueFrom(this.http.delete<void>(`/api/admin/user/${user.id}`));
   }
 
   deleteInvitation(email: string): Promise<void> {
     return firstValueFrom(
-      this.http.delete<void>(`/admin/invitations/${encodeURIComponent(email)}`),
+      this.http.delete<void>(
+        `/api/admin/invitations/${encodeURIComponent(email)}`,
+      ),
     );
   }
 
   async getInvitedUsers(): Promise<IInvitation[]> {
-    return firstValueFrom(this.http.get<IInvitation[]>('/admin/invitations/'));
+    return firstValueFrom(
+      this.http.get<IInvitation[]>('/api/admin/invitations/'),
+    );
   }
 }

@@ -44,7 +44,7 @@ frontend/src/app/
     auth/                # Public account forms and templates
     dashboard/           # Blank dashboard
     patients/            # Blank patients page
-    profile/             # Read-only /user/@me form
+    profile/             # Read-only /api/user/@me form
     users/               # Admin user table, invitations, and account management
   shared/
     components/          # Header, footer, and right-side navigation
@@ -68,8 +68,8 @@ once per minute. Accounts without recorded activity display a dash. Invitations
 expire after seven days and are omitted from the table, with periodic cleanup.
 Inviting an email again refreshes its existing invitation to seven days from now
 and resends the same link.
-Admin link lookup uses the invitation ID
-(`GET /user/invitations/:invitationId/link`).
+Admin link lookup uses the invitation email
+(`GET /api/admin/invitations/:email/link`).
 
 Apply database migrations when deploying this feature:
 `npx prisma migrate deploy --config prisma7.config.ts`.
@@ -118,7 +118,7 @@ npm run start:dev
 npm run start:frontend
 ```
 
-Open `http://127.0.0.1:4200`. Angular proxies `/user/**` and `/admin/**` to Nest at
+Open `http://127.0.0.1:4200`. Angular proxies `/api/**` to Nest at
 `http://127.0.0.1:3000` (edit `frontend/proxy.conf.json` if the backend port changes).
 Set `FRONTEND_URL=http://127.0.0.1:4200` in the backend environment for invitation
 and password-reset links. Use `NODE_ENV=development` locally over HTTP.
@@ -137,8 +137,8 @@ HTTPS origin in production). Deploy both `dist/` and
 `npm run build` command does not rebuild Angular. Restart Nest after building the
 frontend for the first time. If no frontend build exists, Nest runs as an API only.
 
-The API remains at `/user/*`. Cookies are same-origin in both modes; no token is
-stored in browser storage. The frontend hides admin controls, while the backend
+The API uses the `/api` prefix in both modes. Cookies are same-origin, and tokens
+stay out of browser storage. The frontend hides admin controls, while the backend
 role guard enforces access. Registration requires an invitation ID from
 `/invite/:invitationId`; password reset uses `/reset-password?token=...`.
 The existing limit of five requests per 30 seconds can produce a retry message

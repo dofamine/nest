@@ -16,7 +16,7 @@ import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { SessionUser } from '../../core/decorators/session-user.decorator.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
 
-@Controller('api/patients')
+@Controller('patients')
 export class PatientController {
   constructor(private readonly patientService: PatientService) {}
 

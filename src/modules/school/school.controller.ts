@@ -3,7 +3,7 @@ import { SchoolService } from './school.service.js';
 import { CreateSchoolDto } from './dto/create-school.dto.js';
 import { GetSchoolsDto } from './dto/get-schools.dto.js';
 
-@Controller('api/schools')
+@Controller('schools')
 export class SchoolController {
   constructor(private readonly schools: SchoolService) {}
 

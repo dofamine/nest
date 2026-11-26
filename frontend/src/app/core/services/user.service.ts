@@ -19,7 +19,7 @@ export class UserService {
   getProfile(userId: string): Promise<IUserProfile> {
     return firstValueFrom(
       this.http.get<IUserProfile>(
-        `/user/${encodeURIComponent(userId)}/profile`,
+        `/api/user/${encodeURIComponent(userId)}/profile`,
       ),
     );
   }
@@ -30,7 +30,7 @@ export class UserService {
   ): Promise<IUserProfile> {
     const profile = await firstValueFrom(
       this.http.patch<IUserProfile>(
-        `/user/${encodeURIComponent(userId)}/profile`,
+        `/api/user/${encodeURIComponent(userId)}/profile`,
         data,
       ),
     );
@@ -42,7 +42,7 @@ export class UserService {
 
   async loadUser(): Promise<IUser | null> {
     try {
-      const user = await firstValueFrom(this.http.get<IUser>('/user/@me'));
+      const user = await firstValueFrom(this.http.get<IUser>('/api/user/@me'));
       this._currentUser.set(new UserModel(user));
       return user;
     } catch (error) {

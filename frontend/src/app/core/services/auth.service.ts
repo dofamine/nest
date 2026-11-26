@@ -12,7 +12,7 @@ export class AuthService {
   async login(email: string, password: string): Promise<void> {
     await firstValueFrom(
       this.http.post(
-        '/user/login',
+        '/api/user/login',
         { email, password },
         { responseType: 'text' },
       ),
@@ -22,7 +22,7 @@ export class AuthService {
 
   register(email: string, password: string, invitationId: string) {
     return firstValueFrom(
-      this.http.post<IUser>('/user/register', {
+      this.http.post<IUser>('/api/user/register', {
         email,
         password,
         invitationId,
@@ -33,7 +33,7 @@ export class AuthService {
   async logout(all = false): Promise<void> {
     await firstValueFrom(
       this.http.post(
-        all ? '/user/logout-all' : '/user/logout',
+        all ? '/api/user/logout-all' : '/api/user/logout',
         {},
         { responseType: 'text' },
       ),
@@ -43,13 +43,15 @@ export class AuthService {
 
   forgotPassword(email: string) {
     return firstValueFrom(
-      this.http.post<{ message: string }>('/user/forgot-password', { email }),
+      this.http.post<{ message: string }>('/api/user/forgot-password', {
+        email,
+      }),
     );
   }
 
   resetPassword(token: string, newPassword: string) {
     return firstValueFrom(
-      this.http.post('/user/reset-password', { token, newPassword }),
+      this.http.post('/api/user/reset-password', { token, newPassword }),
     );
   }
 }
