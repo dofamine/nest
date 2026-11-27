@@ -1,8 +1,8 @@
-@if (patientId()) {
+<fieldset class="patient-tab-fields" [disabled]="saving()" [appUnsavedChanges]="hasUnsavedChanges">
   <div class="contact-actions">
     <p-button
       (onClick)="showAddContactModal.set(true)"
-      [disabled]="saving() || busy()"
+      [disabled]="saving()"
       icon="pi pi-plus"
       label="Add contact"
       type="button"
@@ -11,24 +11,20 @@
   @if (showAddContactModal()) {
     <app-contact-create-dialog
       (closed)="showAddContactModal.set(false)"
-      (submitted)="createContact($event)"
-      [saving]="busy()"
+      (submitted)="addContact($event)"
+      [saving]="saving()"
     />
   }
   <div class="patient-contacts">
-    @for (contact of contacts().value; track contact.id) {
+    @for (contact of contacts(); track contact.id) {
       <app-contact-card
         (removed)="removeContact(contact.id)"
         [contact]="contact"
-        [disabled]="busy() || saving()"
+        [disabled]="saving()"
         [removable]="true"
       />
     } @empty {
       <p class="muted">No contacts for this patient.</p>
     }
   </div>
-} @else {
-  <p class="muted">
-    Create the patient first, then add or create contacts here.
-  </p>
-}
+</fieldset>

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -52,6 +52,7 @@ export class PatientsPage implements OnInit {
     private readonly patients: PatientService,
     private readonly notifications: NotificationService,
     private readonly formBuilder: NonNullableFormBuilder,
+    private readonly destroyRef: DestroyRef,
   ) {
     this.filtersForm = this.initializePatientFilters();
   }
@@ -61,14 +62,18 @@ export class PatientsPage implements OnInit {
   }
 
   async getPatients(): Promise<void> {
-    if (this.isDataLoading()) return;
+    if (this.destroyRef.destroyed || this.isDataLoading()) return;
     this.loadState.set('loading');
 
     try {
       const patients = await this.patients.getPatients();
+      if (this.destroyRef.destroyed) return;
+
       this.data.set(patients);
       this.loadState.set('loaded');
     } catch (error) {
+      if (this.destroyRef.destroyed) return;
+
       this.loadState.set('error');
       this.notifications.error(errorMessage(error));
     }
@@ -83,14 +88,9 @@ export class PatientsPage implements OnInit {
     return this.data().map((patient) => ({
       ...patient,
       displayName: `${patient.surname} ${patient.name}`.trim(),
-      treatmentTypes: Object.keys(
-        patient.treatments?.reduce((acc, { types }) => {
-          types.forEach((type) => {
-            acc[type] = true;
-          });
-          return acc;
-        }, {} as any),
-      ),
+      treatmentTypes: [
+        ...new Set(patient.treatments?.flatMap(({ types }) => types) ?? []),
+      ],
     }));
   }
 

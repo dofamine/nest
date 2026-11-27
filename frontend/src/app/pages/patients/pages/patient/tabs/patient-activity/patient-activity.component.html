@@ -1,6 +1,7 @@
+<fieldset class="patient-tab-fields" [disabled]="patientForm.saving() || schoolBusy()" [appUnsavedChanges]="form.dirty">
 <p class="muted">Fields marked * are required.</p>
-<form [formGroup]="form()">
-  @let controls = form().controls;
+<form [formGroup]="form">
+  @let controls = form.controls;
 
   <div class="patient-fields">
     <div class="patient-field">
@@ -21,7 +22,7 @@
         <small class="field-error" id="patient-error-activity" role="alert">{{ activityError }}</small>
       }
     </div>
-    @if (selectedActivity() === EActivity.student) {
+    @if (form.controls.activity.value === EActivity.student) {
       @let student = controls.student.controls;
       <ng-container formGroupName="student">
         <div class="patient-field">
@@ -67,7 +68,7 @@
           }
         </div>
       </ng-container>
-    } @else if (selectedActivity() === EActivity.work) {
+    } @else if (form.controls.activity.value === EActivity.work) {
       <div class="patient-field">
         @let professionError = (controls.profession.dirty || controls.profession.touched)
           ? (controls.profession.errors | controlError) : '';
@@ -85,11 +86,17 @@
   </div>
 </form>
 
-@if (patient() && selectedActivity() === EActivity.student) {
+@if (form.controls.activity.value === EActivity.student) {
   <app-patient-school
     (changed)="updateSchool($event)"
-    (loading)="setSchoolLoading($event)"
-    [selectedSchoolId]="selectedSchoolId()"
+    (loading)="schoolBusy.set($event)"
+    [selectedSchoolId]="form.controls.student.controls.schoolId.value"
     class="activity-school"
   />
 }
+</fieldset>
+<app-patient-tab-save
+  (save)="save()"
+  [saving]="patientForm.saving()"
+  [disabled]="!patientForm.canSave(form) || schoolBusy()"
+/>

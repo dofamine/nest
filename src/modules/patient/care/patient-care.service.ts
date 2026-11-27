@@ -1,9 +1,8 @@
 import type { PatientCare, Prisma } from '../../../generated/prisma/client.js';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import { patientQuery } from '../patient-query.js';
-import { PatientCareDto, UpdatePatientCareDto } from './patient-care.dto.js';
-import type { UpdateTreatmentDto } from './patient-treatment.dto.js';
+import { PatientCareDto } from './patient-care.dto.js';
 
 const includeTreatments = {
   treatments: { orderBy: { id: 'asc' } },
@@ -11,36 +10,6 @@ const includeTreatments = {
 type CareWithTreatments = Prisma.PatientCareGetPayload<{
   include: typeof includeTreatments;
 }>;
-
-function treatmentChanges(
-  entries: UpdateTreatmentDto[] | null | undefined,
-): Prisma.TreatmentUpdateManyWithoutPatientCareNestedInput | undefined {
-  if (entries === undefined) return undefined;
-  if (entries === null) return { deleteMany: {} };
-  const create: Prisma.TreatmentCreateWithoutPatientCareInput[] = [];
-  const update: Prisma.TreatmentUpdateWithWhereUniqueWithoutPatientCareInput[] =
-    [];
-  const updatedIds = new Set<string>();
-  for (const { id, treatments, frequency } of entries) {
-    if (id !== undefined) {
-      if (updatedIds.has(id)) {
-        throw new BadRequestException(
-          'Each treatment ID can appear only once.',
-        );
-      }
-      updatedIds.add(id);
-      update.push({ where: { id }, data: { treatments, frequency } });
-    } else {
-      if (treatments === undefined || frequency === undefined) {
-        throw new BadRequestException(
-          'New treatments require treatments and frequency.',
-        );
-      }
-      create.push({ treatments, frequency });
-    }
-  }
-  return { create, update };
-}
 
 function careData({
   diagnosisDate,
@@ -90,17 +59,27 @@ export class PatientCareService {
 
   update(
     patientId: string,
-    { treatments, ...payload }: UpdatePatientCareDto,
+    { treatments, ...payload }: PatientCareDto,
   ): Promise<CareWithTreatments> {
-    return patientQuery(
-      this.prisma.patientCare.update({
+    const update = (
+      db: Prisma.TransactionClient,
+    ): Promise<CareWithTreatments> =>
+      db.patientCare.update({
         where: { patientId },
         data: {
           ...careData(payload),
-          treatments: treatmentChanges(treatments),
+          treatments:
+            treatments === undefined
+              ? undefined
+              : { deleteMany: {}, create: treatments ?? [] },
         },
         include: includeTreatments,
-      }),
+      });
+
+    return patientQuery(
+      treatments === undefined
+        ? update(this.prisma)
+        : this.prisma.$transaction(update, { isolationLevel: 'Serializable' }),
       'Care record',
     );
   }

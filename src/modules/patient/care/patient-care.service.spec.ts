@@ -12,6 +12,9 @@ function setup() {
     patientCare,
     service: new PatientCareService({
       patientCare,
+      $transaction: (
+        update: (db: { patientCare: typeof patientCare }) => unknown,
+      ) => update({ patientCare }),
     } as unknown as PrismaService),
   };
 }
@@ -65,52 +68,32 @@ describe('PatientCareService', () => {
     });
   });
 
-  it('adds new treatments and updates existing IDs within the same care record', async () => {
+  it('replaces all treatments with the supplied list', async () => {
     const { patientCare, service } = setup();
-    const entry = { treatments: ['logo' as const], frequency: 'daily' };
-    await service.update('p', {
-      treatments: [entry, { id: 't', frequency: 'weekly' }],
-    });
+    const treatments = [{ treatments: ['logo' as const], frequency: 'daily' }];
+    await service.update('p', { treatments });
     expect(patientCare.update.mock.calls[0][0]).toMatchObject({
       where: { patientId: 'p' },
-      data: {
-        treatments: {
-          create: [entry],
-          update: [{ where: { id: 't' }, data: { frequency: 'weekly' } }],
-        },
-      },
+      data: { treatments: { deleteMany: {}, create: treatments } },
     });
   });
 
-  it('preserves treatments when omitted and deletes the related rows when null', async () => {
+  it('preserves treatments when omitted', async () => {
     const { patientCare, service } = setup();
     await service.update('p', { diagnosisDate: null });
     expect(patientCare.update.mock.calls[0][0].data.diagnosisDate).toBeNull();
     expect(patientCare.update.mock.calls[0][0].data.treatments).toBeUndefined();
-    await service.update('p', { treatments: null });
-    expect(patientCare.update.mock.calls[1][0].data.treatments).toEqual({
-      deleteMany: {},
-    });
   });
 
-  it('rejects repeated treatment IDs before writing', () => {
-    const { patientCare, service } = setup();
-    expect(() =>
-      service.update('p', {
-        treatments: [
-          { id: 't', frequency: 'weekly' },
-          { id: 't', frequency: 'daily' },
-        ],
-      }),
-    ).toThrow('Each treatment ID can appear only once.');
-    expect(patientCare.update).not.toHaveBeenCalled();
-  });
-
-  it('rejects an incomplete new treatment before writing', () => {
-    const { patientCare, service } = setup();
-    expect(() =>
-      service.update('p', { treatments: [{ frequency: 'daily' }] }),
-    ).toThrow('New treatments require');
-    expect(patientCare.update).not.toHaveBeenCalled();
-  });
+  it.each([{ treatments: null }, { treatments: [] }])(
+    'clears treatments with %j',
+    async ({ treatments }) => {
+      const { patientCare, service } = setup();
+      await service.update('p', { treatments });
+      expect(patientCare.update.mock.calls[0][0].data.treatments).toEqual({
+        deleteMany: {},
+        create: [],
+      });
+    },
+  );
 });

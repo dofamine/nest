@@ -1,0 +1,62 @@
+import { inject } from '@angular/core';
+import {
+  ActivatedRouteSnapshot,
+  RedirectCommand,
+  ResolveFn,
+  Router,
+} from '@angular/router';
+import {
+  IPatientActivity,
+  PatientActivityService,
+} from '../../../core/services/patient-activity.service';
+import {
+  IPatientCare,
+  PatientCareService,
+} from '../../../core/services/patient-care.service';
+import { PatientContactsService } from '../../../core/services/patient-contacts.service';
+import { IPatientContact } from '../../../core/models/contact.model';
+import { PatientModel } from '../../../core/models/patient.model';
+import { NotificationService } from '../../../core/services/notification.service';
+import { errorMessage } from '../../../core/utils/error-message';
+
+function resolveTab<T>(request: Promise<T>): Promise<T | RedirectCommand> {
+  const router = inject(Router);
+  const notifications = inject(NotificationService);
+
+  return request.catch((error) => {
+    notifications.error(errorMessage(error));
+    return new RedirectCommand(router.createUrlTree(['/patients']));
+  });
+}
+
+export function patientId(route: ActivatedRouteSnapshot): string {
+  return route.parent?.paramMap.get('id') ?? '';
+}
+
+export interface IPatientPersonalInfoRouteData {
+  id: string;
+  isNew: boolean;
+  patient: PatientModel | null;
+}
+
+export const personalInfoResolver: ResolveFn<IPatientPersonalInfoRouteData> = (
+  route,
+) => {
+  const id = patientId(route);
+
+  return {
+    id,
+    isNew: !id,
+    patient:
+      (route.parent?.data['patient'] as PatientModel | undefined) ?? null,
+  };
+};
+
+export const activityResolver: ResolveFn<IPatientActivity | null> = (route) =>
+  resolveTab(inject(PatientActivityService).get(patientId(route)));
+
+export const careResolver: ResolveFn<IPatientCare | null> = (route) =>
+  resolveTab(inject(PatientCareService).get(patientId(route)));
+
+export const contactsResolver: ResolveFn<IPatientContact[]> = (route) =>
+  resolveTab(inject(PatientContactsService).get(patientId(route)));

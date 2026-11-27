@@ -1,42 +1,191 @@
-import { Component, input } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormArray,
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { TextareaModule } from 'primeng/textarea';
+import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
+import { ETreatment } from '@prisma-shared/enums';
+import {
+  IPatientCare,
+  IPatientCareInput,
+  ITreatmentInput,
+  PatientCareService,
+} from '../../../../../../core/services/patient-care.service';
+import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
+import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
+import {
+  dateFormatValidator,
+  dateRangeValidator,
+} from '../../../../../../shared/forms/validators/dateFormatValidator';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
+import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { PatientTreatmentsComponent } from '../../components/patient-treatments/patient-treatments.component';
 import { PatientFormService } from '../../patient-form.service';
+import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
+import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { MAX_TREATMENT_GROUPS } from '../../../../config';
-import { IPatientForm } from '../../patient.component';
 
 @Component({
   selector: 'app-patient-care',
+  providers: [PatientFormService, UnsavedChangesService],
   imports: [
     ReactiveFormsModule,
     TextareaModule,
     DateInputComponent,
     ControlErrorPipe,
     PatientTreatmentsComponent,
+    UnsavedChangesDirective,
+    PatientTabSaveComponent,
   ],
   templateUrl: './patient-care.component.html',
   styleUrls: ['../patient-tab.css', './patient-care.component.css'],
 })
-export class PatientCareComponent {
-  readonly form = input.required<FormGroup<IPatientForm>>();
+export class PatientCareComponent implements OnInit {
+  // Care form and last saved care record.
+  readonly form: FormGroup<IPatientCareForm>;
+  private savedCare: IPatientCare | null = null;
 
-  constructor(private readonly patientForm: PatientFormService) {}
+  constructor(
+    private readonly builder: NonNullableFormBuilder,
+    private readonly route: ActivatedRoute,
+    private readonly care: PatientCareService,
+    private readonly destroyRef: DestroyRef,
+    readonly patientForm: PatientFormService,
+  ) {
+    this.form = this.initializeForm();
+  }
+
+  ngOnInit(): void {
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => this.resetForm(data['care'] as IPatientCare | null));
+  }
 
   addTreatment(): void {
-    const treatments = this.form().controls.treatments;
-    if (treatments.disabled || treatments.length >= MAX_TREATMENT_GROUPS)
+    const treatments = this.form.controls.treatments;
+    if (this.patientForm.saving() || treatments.length >= MAX_TREATMENT_GROUPS)
       return;
+
     treatments.markAsDirty();
-    treatments.push(this.patientForm.getTreatmentGroup());
+    treatments.push(this.createTreatmentGroup());
   }
 
   removeTreatment(index: number): void {
-    const treatments = this.form().controls.treatments;
-    if (treatments.disabled) return;
+    if (this.patientForm.saving()) return;
+
+    const treatments = this.form.controls.treatments;
     treatments.markAsDirty();
     treatments.removeAt(index);
   }
+
+  async save(): Promise<void> {
+    const id = patientId(this.route.snapshot);
+    const payload = this.getPayload();
+
+    await this.patientForm.save(
+      this.form,
+      () =>
+        this.savedCare
+          ? this.care.update(id, payload)
+          : this.care.create(id, payload),
+      (care) => this.resetForm(care),
+    );
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.patientForm.canLeave(this.form);
+  }
+
+  private getPayload(): IPatientCareInput {
+    const { diagnosis, diagnosisDate, treatmentNotes, treatments } =
+      this.form.getRawValue();
+
+    return {
+      diagnosis: diagnosis.trim() || null,
+      diagnosisDate: diagnosisDate || null,
+      notes: treatmentNotes.trim() || null,
+      treatments: this.form.controls.treatments.dirty
+        ? treatments.map(({ types, frequency }) => ({
+            treatments: types,
+            frequency: frequency.trim(),
+          }))
+        : undefined,
+    };
+  }
+
+  private resetForm(care: IPatientCare | null): void {
+    this.savedCare = care;
+    const groups = this.form.controls.treatments;
+    groups.clear();
+    for (const row of care?.treatments ?? [])
+      groups.push(this.createTreatmentGroup(row));
+    this.form.reset({
+      diagnosis: care?.diagnosis ?? '',
+      diagnosisDate: care?.diagnosisDate?.slice(0, 10) ?? '',
+      treatmentNotes: care?.notes ?? '',
+      treatments: groups.getRawValue(),
+    });
+  }
+
+  private initializeForm(): FormGroup<IPatientCareForm> {
+    return this.builder.group({
+      diagnosis: ['', Validators.maxLength(5000)],
+      diagnosisDate: [
+        '',
+        [dateFormatValidator, dateRangeValidator(DATE_LIMITS.diagnosisDate)],
+      ],
+      treatmentNotes: ['', Validators.maxLength(5000)],
+      treatments: this.builder.array<FormGroup<IPatientTreatmentForm>>(
+        [],
+        (control) => {
+          const rows = control.value as {
+            types: ETreatment[];
+            frequency: string;
+          }[];
+          const keys = rows.map((row) =>
+            JSON.stringify([[...row.types].sort(), row.frequency.trim()]),
+          );
+          return new Set(keys).size === keys.length
+            ? null
+            : { duplicateTreatment: true };
+        },
+      ),
+    });
+  }
+
+  private createTreatmentGroup(
+    row?: ITreatmentInput,
+  ): FormGroup<IPatientTreatmentForm> {
+    // The migration retained treatment rows whose only type was removed.
+    const types = row?.treatments ?? [];
+    const requiresType = !row || types.length > 0;
+
+    return this.builder.group({
+      types: this.builder.control<ETreatment[]>(
+        types,
+        requiresType ? Validators.required : null,
+      ),
+      frequency: createRequiredTextControl(150, row?.frequency ?? ''),
+    });
+  }
+}
+
+interface IPatientCareForm {
+  diagnosis: FormControl<string>;
+  diagnosisDate: FormControl<string>;
+  treatmentNotes: FormControl<string>;
+  treatments: FormArray<FormGroup<IPatientTreatmentForm>>;
+}
+
+export interface IPatientTreatmentForm {
+  types: FormControl<ETreatment[]>;
+  frequency: FormControl<string>;
 }

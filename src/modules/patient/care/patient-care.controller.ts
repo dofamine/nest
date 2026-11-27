@@ -10,7 +10,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { PatientCareService } from './patient-care.service.js';
-import { PatientCareDto, UpdatePatientCareDto } from './patient-care.dto.js';
+import { PatientCareDto } from './patient-care.dto.js';
 
 @Controller('patients/:patientId/care')
 export class PatientCareController {
@@ -32,7 +32,7 @@ export class PatientCareController {
   @Patch()
   update(
     @Param('patientId') patientId: string,
-    @Body() payload: UpdatePatientCareDto,
+    @Body() payload: PatientCareDto,
   ) {
     return this.service.update(patientId, payload);
   }

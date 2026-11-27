@@ -5,7 +5,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { MAX_TREATMENT_GROUPS, TREATMENT_OPTIONS } from '../../../../config';
-import { IPatientTreatmentForm } from '../../patient.component';
+import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care.component';
 
 @Component({
   selector: 'app-patient-treatments',

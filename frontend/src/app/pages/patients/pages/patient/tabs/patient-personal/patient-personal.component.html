@@ -1,8 +1,9 @@
+<fieldset class="patient-tab-fields" [disabled]="patientForm.saving()" [appUnsavedChanges]="form.dirty">
 <p class="muted">Fields marked * are required.</p>
 <form
-  [formGroup]="form()"
+  [formGroup]="form"
 >
-  @let controls = form().controls;
+  @let controls = form.controls;
   <div class="patient-fields">
     <div class="patient-field">
       @let nameError = (controls.name.dirty || controls.name.touched)
@@ -146,3 +147,10 @@
     </div>
   </div>
 </form>
+</fieldset>
+<app-patient-tab-save
+  (save)="save()"
+  [saving]="patientForm.saving()"
+  [disabled]="!patientForm.canSave(form)"
+  [label]="isNew ? 'Create patient' : 'Save changes'"
+/>

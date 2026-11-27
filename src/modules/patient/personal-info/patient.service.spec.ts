@@ -43,4 +43,14 @@ describe('PatientService', () => {
       select,
     });
   });
+
+  it('deletes the requested patient and returns no body', async () => {
+    const remove = vi.fn().mockResolvedValue({ id: 'p' });
+    const service = new PatientService({
+      patient: { delete: remove },
+    } as unknown as PrismaService);
+
+    await expect(service.removePatient('p')).resolves.toBeUndefined();
+    expect(remove).toHaveBeenCalledExactlyOnceWith({ where: { id: 'p' } });
+  });
 });

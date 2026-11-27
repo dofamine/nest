@@ -1,6 +1,7 @@
+<fieldset class="patient-tab-fields" [disabled]="patientForm.saving()" [appUnsavedChanges]="form.dirty">
 <p class="muted">Optional information</p>
-<form [formGroup]="form()">
-  @let controls = form().controls;
+<form [formGroup]="form">
+  @let controls = form.controls;
   <div class="patient-fields">
     <div class="patient-field">
       @let diagnosisError = (controls.diagnosis.dirty || controls.diagnosis.touched)
@@ -33,7 +34,7 @@
   <app-patient-treatments
     (add)="addTreatment()"
     (remove)="removeTreatment($event)"
-    [treatments]="form().controls.treatments"
+    [treatments]="form.controls.treatments"
   />
   <div class="patient-field treatment-notes">
     @let treatmentNotesError = (controls.treatmentNotes.dirty || controls.treatmentNotes.touched)
@@ -49,3 +50,9 @@
     }
   </div>
 </form>
+</fieldset>
+<app-patient-tab-save
+  (save)="save()"
+  [saving]="patientForm.saving()"
+  [disabled]="!patientForm.canSave(form)"
+/>

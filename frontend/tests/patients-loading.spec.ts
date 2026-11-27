@@ -100,6 +100,12 @@ describe('Patients loading', async () => {
     expect(requests).toHaveLength(1);
   });
 
+  it('shows an empty treatment summary when the preview has no treatments', async () => {
+    const patient = new PatientPreviewModel({ id: 'p' });
+    await finish(0, [{ ...patient, treatments: undefined }]);
+    expect(page.tablePatients()[0].treatmentTypes).toEqual([]);
+  });
+
   it('clears both the form controls and the native table state', () => {
     page.filtersForm.patchValue({ search: 'Mario' });
     const clear = vi.fn();

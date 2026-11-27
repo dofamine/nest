@@ -1,10 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
 import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
   IsEnum,
-  ValidateIf,
   IsString,
   Matches,
   MaxLength,
@@ -22,13 +20,4 @@ export class PatientTreatmentDto {
   @Matches(/\S/, { message: 'frequency must not be blank' })
   @MaxLength(150)
   frequency: string;
-}
-
-export class UpdateTreatmentDto extends PartialType(PatientTreatmentDto, {
-  skipNullProperties: false,
-}) {
-  @ValidateIf((_, value) => value !== undefined)
-  @IsString()
-  @Matches(/\S/)
-  id?: string;
 }

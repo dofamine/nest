@@ -1,4 +1,7 @@
-import type { PatientContact } from '../../../generated/prisma/client.js';
+import type {
+  PatientContact,
+  Prisma,
+} from '../../../generated/prisma/client.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import {
@@ -12,6 +15,20 @@ const contactList = {
     orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
   },
 };
+
+function contactData({
+  birthday,
+  email,
+  fiscalCode,
+  ...data
+}: CreatePatientContactDto): Prisma.PatientContactCreateWithoutPatientInput {
+  return {
+    ...data,
+    birthday: new Date(birthday),
+    email: email.toLowerCase(),
+    fiscalCode: fiscalCode || null,
+  };
+}
 
 @Injectable()
 export class PatientContactService {
@@ -39,21 +56,12 @@ export class PatientContactService {
 
   async create(
     patientId: string,
-    { birthday, email, fiscalCode, ...data }: CreatePatientContactDto,
+    payload: CreatePatientContactDto,
   ): Promise<PatientContact[]> {
     const patient = await patientQuery(
       this.prisma.patient.update({
         where: { id: patientId },
-        data: {
-          contacts: {
-            create: {
-              ...data,
-              birthday: new Date(birthday),
-              email: email.toLowerCase(),
-              fiscalCode: fiscalCode || null,
-            },
-          },
-        },
+        data: { contacts: { create: contactData(payload) } },
         select: contactList,
       }),
       'Patient',

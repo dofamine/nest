@@ -1,4 +1,5 @@
 import { ValidatorFn } from '@angular/forms';
+// @ts-ignore
 import { isDateWithinPastYears } from '@shared-validation/calendar-date-range';
 
 function parseCalendarDate(value: unknown): Date | null {
