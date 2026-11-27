@@ -1,3 +1,4 @@
+import { PartialType } from '@nestjs/mapped-types';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
@@ -57,7 +58,7 @@ export class CreatePatientContactDto {
 
   @IsOptional()
   @Matches(/^\+?\d[\d\s()-]{5,29}$/)
-  whatsupNumber?: string | null;
+  whatsappNumber?: string | null;
 
   @IsOptional()
   @Transform(trim)
@@ -71,3 +72,7 @@ export class CreatePatientContactDto {
   @MaxLength(5000)
   notes?: string | null;
 }
+
+export class UpdateContactDto extends PartialType(CreatePatientContactDto, {
+  skipNullProperties: false,
+}) {}

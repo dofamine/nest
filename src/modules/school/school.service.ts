@@ -1,14 +1,19 @@
+import type { Patient, School } from '../../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { CreateSchoolDto } from './dto/create-school.dto.js';
 import { GetSchoolsDto } from './dto/get-schools.dto.js';
 
+type SchoolWithPatients = School & {
+  patients: Pick<Patient, 'id' | 'name' | 'surname'>[];
+};
+
 @Injectable()
 export class SchoolService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(payload: CreateSchoolDto) {
+  async create(payload: CreateSchoolDto): Promise<School> {
     try {
       return await this.prisma.school.create({
         data: {
@@ -29,7 +34,7 @@ export class SchoolService {
     }
   }
 
-  async findAll(query: GetSchoolsDto) {
+  async findAll(query: GetSchoolsDto): Promise<School[]> {
     const terms = query.search?.trim().split(/\s+/).filter(Boolean) ?? [];
 
     return this.prisma.school.findMany({
@@ -54,17 +59,23 @@ export class SchoolService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string): Promise<SchoolWithPatients> {
     const school = await this.prisma.school.findUnique({
       where: { id },
       include: {
-        patients: {
-          select: { id: true, name: true, surname: true },
-          orderBy: [{ surname: 'asc' }, { id: 'asc' }],
+        patientActivities: {
+          select: {
+            patient: { select: { id: true, name: true, surname: true } },
+          },
+          orderBy: [{ patient: { surname: 'asc' } }, { patientId: 'asc' }],
         },
       },
     });
     if (!school) throw new NotFoundException('School not found');
-    return school;
+    const { patientActivities, ...details } = school;
+    return {
+      ...details,
+      patients: patientActivities.map(({ patient }) => patient),
+    };
   }
 }

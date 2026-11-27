@@ -4,11 +4,10 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
-import { Prisma } from '../../generated/prisma/client.js';
 import { SchoolService } from './school.service.js';
 import { CreateSchoolDto } from './dto/create-school.dto.js';
 import { GetSchoolsDto } from './dto/get-schools.dto.js';
-import { SetPatientSchoolDto } from '../patient/dto/set-patient-school.dto.js';
+import { UpdateActivityDto } from '../patient/activity/patient-activity.dto.js';
 
 const payload = {
   name: 'Central School',
@@ -30,10 +29,10 @@ describe('SchoolService', () => {
     service = new SchoolService(prisma as unknown as PrismaService);
   });
 
-  it('creates a school and assigns the patient in one write', async () => {
-    await service.create({ ...payload, patientId: 'patient-a' });
+  it('creates a school with its contact details', async () => {
+    await service.create(payload);
     expect(prisma.school.create).toHaveBeenCalledWith({
-      data: { ...payload, patients: { connect: { id: 'patient-a' } } },
+      data: payload,
     });
   });
 
@@ -48,18 +47,6 @@ describe('SchoolService', () => {
     expect(prisma.school.create).toHaveBeenCalledWith({
       data: { ...payload, email: '' },
     });
-  });
-
-  it('rejects creation with an unknown patient', async () => {
-    prisma.school.create.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError('missing', {
-        code: 'P2025',
-        clientVersion: '7',
-      }),
-    );
-    await expect(
-      service.create({ ...payload, patientId: 'missing' }),
-    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('searches all terms across name, email, phone and numeric school number', async () => {
@@ -107,10 +94,15 @@ describe('SchoolService', () => {
       ...payload,
       patients: [{ id: 'patient-a' }],
     };
-    prisma.school.findUnique.mockResolvedValue(school);
+    prisma.school.findUnique.mockResolvedValue({
+      id: school.id,
+      ...payload,
+      patientActivities: [{ patient: school.patients[0] }],
+    });
     expect(await service.findOne('school-a')).toEqual(school);
     expect(
-      prisma.school.findUnique.mock.calls[0][0].include.patients.select,
+      prisma.school.findUnique.mock.calls[0][0].include.patientActivities.select
+        .patient.select,
     ).toEqual({ id: true, name: true, surname: true });
   });
 });
@@ -158,15 +150,15 @@ describe('School API validation', () => {
     expect(await validate(query)).toHaveLength(1);
   });
 
-  it('requires an explicit school ID or null to remove the assignment', async () => {
-    for (const schoolId of ['', undefined, 42])
+  it('allows an activity patch to omit, set, or clear the school', async () => {
+    for (const schoolId of ['', 42])
       expect(
-        (await validate(plainToInstance(SetPatientSchoolDto, { schoolId })))
+        (await validate(plainToInstance(UpdateActivityDto, { schoolId })))
           .length,
       ).toBeGreaterThan(0);
-    for (const schoolId of ['school-a', null])
+    for (const schoolId of ['school-a', null, undefined])
       expect(
-        await validate(plainToInstance(SetPatientSchoolDto, { schoolId })),
+        await validate(plainToInstance(UpdateActivityDto, { schoolId })),
       ).toEqual([]);
   });
 });

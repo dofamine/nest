@@ -85,23 +85,22 @@ model PasswordResetToken {
 model PatientContact {
   id String @id @default(cuid())
 
-  name           String
-  surname        String
-  phoneNumber    String? @map("phone_number")
-  email          String  @unique
-  whatsappNumber String? @map("whatsapp_number")
-
-  profession String?
+  name       String
+  surname    String
+  relation   String
+  email      String
   birthPlace String   @map("birth_place")
   birthday   DateTime @db.Date
-  relation   String
 
-  notes      String?
-  fiscalCode String? @unique @map("fiscal_code")
+  phoneNumber    String? @map("phone_number")
+  whatsappNumber String? @map("whatsapp_number")
+  profession     String?
+  notes          String?
+  fiscalCode     String? @map("fiscal_code")
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  patient   Patient @relation(fields: [patientId], references: [id], onUpdate: Cascade)
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
   patientId String
 
   @@map("patient_contact")
@@ -119,32 +118,65 @@ model School {
   notes       String?
   phoneNumber String? @map("phone_number")
 
-  createdAt DateTime  @default(now()) @map("created_at")
-  patients  Patient[]
+  createdAt         DateTime          @default(now()) @map("created_at")
+  patientActivities PatientActivity[]
 
   @@map("school")
 }
 
-model Class {
+model ClassInfo {
   class   String
   section String?
   date    DateTime @db.Date
 
-  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  patientId String  @id
+  patientActivity   PatientActivity @relation(fields: [patientActivityId], references: [id], onDelete: Cascade)
+  patientActivityId String          @unique
 
-  @@map("class")
+  @@map("class_info")
 }
 
 model Treatment {
-  types     ETreatment[]
-  frequency String
+  id String @id @default(cuid())
+
+  treatments ETreatment[]
+  frequency  String
+
+  patientCare   PatientCare? @relation(fields: [patientCareId], references: [id], onDelete: Cascade)
+  patientCareId String?
+
+  @@map("treatment")
+}
+
+model PatientActivity {
+  id String @id @default(cuid())
+
+  activity EActivity @default(none)
+
+  classInfo ClassInfo?
+  school    School?    @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  schoolId  String?
+
+  profession String?
 
   patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  patientId String
+  patientId String  @unique
 
-  @@unique([types, frequency, patientId])
-  @@map("treatment")
+  @@map("patient_activity")
+}
+
+model PatientCare {
+  id String @id @default(cuid())
+
+  diagnosis     String?
+  diagnosisDate DateTime? @map("diagnosis_date") @db.Date
+
+  treatments Treatment[]
+  notes      String?     @map("treatment_notes")
+
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String  @unique
+
+  @@map("patient_care")
 }
 
 model Patient {
@@ -152,32 +184,23 @@ model Patient {
 
   name            String
   surname         String
-  birthday        DateTime       @db.Date
-  birthPlace      String         @map("birth_place")
-  residentAddress String         @map("resident_address")
-  livingAddress   String         @map("living_address")
-  fiscalCode      String         @unique @map("fiscal_code")
-  status          EPatientStatus @default(pending)
+  birthday        DateTime @db.Date
+  birthPlace      String   @map("birth_place")
+  residentAddress String   @map("resident_address")
+  livingAddress   String   @map("living_address")
+  fiscalCode      String   @unique @map("fiscal_code")
 
   email          String?
   contacts       PatientContact[]
+  activity       PatientActivity?
+  care           PatientCare?
   notes          String?
   phoneNumber    String?          @map("phone_number")
   whatsappNumber String?          @map("whatsapp_number")
 
-  diagnosis      String?
-  diagnosisDate  DateTime?   @map("diagnosis_date") @db.Date
-  treatments     Treatment[]
-  treatmentNotes String?     @map("treatment_notes")
-
-  class      Class?
-  school     School?   @relation(fields: [schoolId], references: [id])
-  activity   EActivity @default(none)
-  schoolId   String?
-  profession String?
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  status    EPatientStatus @default(pending)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
 
   createdBy User   @relation(fields: [userId], references: [id])
   userId    String
@@ -190,7 +213,6 @@ enum ETreatment {
   npa
   psycotherapia
   parent_training
-  none
 }
 
 enum EActivity {
