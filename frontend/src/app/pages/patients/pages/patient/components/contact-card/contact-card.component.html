@@ -34,15 +34,33 @@
     </div>
     <div>
       <dt>Email</dt>
-      <dd>{{ contact().email || '—' }}</dd>
+      <dd>
+        @if (contact().email; as email) {
+          <a [href]="'mailto:' + email">{{ email }}</a>
+        } @else {
+          —
+        }
+      </dd>
     </div>
     <div>
       <dt>Phone</dt>
-      <dd>{{ contact().phoneNumber || '—' }}</dd>
+      <dd>
+        @if (contact().phoneNumber; as phone) {
+          <a [href]="phone | telHref">{{ phone }}</a>
+        } @else {
+          —
+        }
+      </dd>
     </div>
     <div>
       <dt>WhatsApp number</dt>
-      <dd>{{ contact().whatsappNumber || '—' }}</dd>
+      <dd>
+        @if (contact().whatsappNumber; as whatsapp) {
+          <a [href]="whatsapp | whatsappNumber" rel="noopener noreferrer" target="_blank">{{ whatsapp }}</a>
+        } @else {
+          —
+        }
+      </dd>
     </div>
     <div>
       <dt>Fiscal code</dt>

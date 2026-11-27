@@ -2,10 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { IPatientContact } from '../../../../../../core/models/contact.model';
+import { TelHrefPipe } from '../../../../../../shared/pipes/tel-href-pipe';
+import { WhatsappNumberPipe } from '../../../../../../shared/pipes/whatsapp-number-pipe';
 
 @Component({
   selector: 'app-contact-card',
-  imports: [DatePipe, ButtonModule],
+  imports: [DatePipe, ButtonModule, TelHrefPipe, WhatsappNumberPipe],
   templateUrl: './contact-card.component.html',
   styleUrl: './contact-card.component.css',
 })

@@ -28,7 +28,8 @@ h3 {
 
 dl {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
     margin: 0;
 }
 
@@ -44,4 +45,10 @@ dd {
 
 .notes {
     white-space: pre-wrap;
+}
+
+@media (max-width: 650px) {
+    dl {
+        grid-template-columns: 1fr;
+    }
 }

@@ -29,7 +29,31 @@
     </div>
     <div>
       <dt>Email</dt>
-      <dd>{{ school().email || '—' }}</dd>
+      <dd>
+        @if (school().email; as email) {
+          <a [href]="'mailto:' + email">{{ email }}</a>
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Phone number</dt>
+      <dd>
+        @if (school().phoneNumber; as phone) {
+          <a [href]="phone | telHref">{{ phone }}</a>
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Notes</dt>
+      <dd class="notes">{{ school().notes || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Created</dt>
+      <dd>{{ (school().createdAt | date: 'mediumDate') || '—' }}</dd>
     </div>
   </dl>
 </article>
