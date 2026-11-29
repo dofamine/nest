@@ -124,6 +124,14 @@ main {
     margin-bottom: 22px;
 }
 
+.table-heading {
+  flex-shrink: 0;
+  margin-bottom: 24px;
+}
+.table-heading h1 {
+  margin: 0;
+}
+
 h1,
 h2 {
     letter-spacing: -1.5px;
