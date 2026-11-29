@@ -71,7 +71,32 @@
           required
         />
       </div>
-      } @if (submitted() && form().invalid) {
+      }
+      @if (mode() === EAuthPageMode.register) {
+      <div class="form-field">
+        <label for="confirm-password">Confirm password</label>
+        <p-password
+          autocomplete="new-password"
+          [feedback]="false"
+          [fluid]="true"
+          [invalid]="form().controls.confirmPassword.touched && (form().controls.confirmPassword.invalid || form().hasError('passwordMismatch'))"
+          [maxlength]="255"
+          [toggleMask]="true"
+          formControlName="confirmPassword"
+          inputId="confirm-password"
+          name="confirmPassword"
+          required
+        />
+        @if (form().controls.confirmPassword.touched) {
+          @if (form().controls.confirmPassword.hasError('required')) {
+            <p-message severity="error" size="small" variant="simple">Confirm your password.</p-message>
+          } @else if (form().hasError('passwordMismatch')) {
+            <p-message severity="error" size="small" variant="simple">Passwords do not match.</p-message>
+          }
+        }
+      </div>
+      }
+      @if (submitted() && (form().controls.email.invalid || form().controls.password.invalid)) {
       <p-message severity="error" size="small" variant="simple"
         >Enter a valid email and, where required, a password of at least 8
         characters.

@@ -18,6 +18,7 @@ import {
   type FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
+  type ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,6 +30,17 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+
+interface IAuthForm {
+  email: FormControl<string>;
+  password: FormControl<string>;
+  confirmPassword: FormControl<string>;
+}
+
+const matchingPasswords: ValidatorFn = (form) =>
+  form.get('password')?.value === form.get('confirmPassword')?.value
+    ? null
+    : { passwordMismatch: true };
 
 @Component({
   selector: 'app-auth-page',
@@ -91,6 +103,7 @@ export class AuthPage implements OnInit {
     try {
       await this.authenticate(email.trim(), password);
       form.controls.password.reset();
+      form.controls.confirmPassword.reset();
       this.submitted.set(false);
     } catch (error) {
       this.notifications.error(errorMessage(error));
@@ -99,24 +112,27 @@ export class AuthPage implements OnInit {
     }
   }
 
-  private initializeAuthForm(): FormGroup<{
-    email: FormControl<string>;
-    password: FormControl<string>;
-  }> {
-    return this.formBuilder.group({
-      email: [
-        { value: '', disabled: this.mode() === EAuthPageMode.reset },
-        [Validators.required, Validators.email],
-      ],
-      password: [
-        { value: '', disabled: this.mode() === EAuthPageMode.forgot },
-        [
-          Validators.required,
-          Validators.minLength(8),
-          Validators.maxLength(255),
+  private initializeAuthForm(): FormGroup<IAuthForm> {
+    const mode = this.mode();
+    const registering = mode === EAuthPageMode.register;
+
+    return this.formBuilder.group(
+      {
+        email: [
+          { value: '', disabled: mode === EAuthPageMode.reset },
+          [Validators.required, Validators.email],
         ],
-      ],
-    });
+        password: [
+          { value: '', disabled: mode === EAuthPageMode.forgot },
+          [Validators.required, Validators.minLength(8), Validators.maxLength(255)],
+        ],
+        confirmPassword: [
+          { value: '', disabled: !registering },
+          Validators.required,
+        ],
+      },
+      { validators: registering ? matchingPasswords : null },
+    );
   }
 
   private observeAuthNotifications(): void {
