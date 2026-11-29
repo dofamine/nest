@@ -1,11 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  ISchool,
-  ISchoolDetails,
-  ICreateSchool,
-} from '../models/school.model';
+import { ISchool, ICreateSchool } from '../models/school.model';
 
 @Injectable({ providedIn: 'root' })
 export class SchoolService {
@@ -23,9 +19,15 @@ export class SchoolService {
     );
   }
 
-  getSchool(id: string): Promise<ISchoolDetails> {
+  update(id: string, payload: ICreateSchool): Promise<ISchool> {
     return firstValueFrom(
-      this.http.get<ISchoolDetails>(`/api/schools/${encodeURIComponent(id)}`),
+      this.http.put<ISchool>(`/api/schools/${encodeURIComponent(id)}`, payload),
+    );
+  }
+
+  remove(id: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/schools/${encodeURIComponent(id)}`),
     );
   }
 }

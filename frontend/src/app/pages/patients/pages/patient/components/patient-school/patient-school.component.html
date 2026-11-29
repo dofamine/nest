@@ -12,6 +12,7 @@
   <div class="school-row">
     @if (selectedSchool(); as school) {
       <app-school-card
+        (editSchool)="openSchoolDialog(school)"
         (removed)="changed.emit(null)"
         [removable]="true"
         [school]="school"
@@ -37,18 +38,15 @@
         <p>Loading schools…</p>
       }
       <p-button
-        (onClick)="onCreateNewSchool()"
-        [disabled]="creatingSchool()"
+        (onClick)="openSchoolDialog(null)"
         icon="pi pi-plus"
         label="Add school"
         type="button"
       />
     }
   </div>
-  <app-school-create-dialog
-    (submitted)="createSchool($event)"
-    [(visible)]="isCreateSchoolModalShown"
-    [error]="createSchoolError()"
-    [saving]="creatingSchool()"
-  />
+  @if (dialogVisible()) {
+    <app-school-dialog [school]="dialogSchool()" (savingChange)="loading.emit($event)"
+      (saved)="onSchoolSaved($event)" (closed)="dialogVisible.set(false)" />
+  }
 </section>

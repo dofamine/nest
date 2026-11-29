@@ -1,37 +1,16 @@
-import type { Patient, School } from '../../generated/prisma/client.js';
+import type { School } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
-import { Prisma } from '../../generated/prisma/client.js';
 import { CreateSchoolDto } from './dto/create-school.dto.js';
 import { GetSchoolsDto } from './dto/get-schools.dto.js';
-
-type SchoolWithPatients = School & {
-  patients: Pick<Patient, 'id' | 'name' | 'surname'>[];
-};
 
 @Injectable()
 export class SchoolService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(payload: CreateSchoolDto): Promise<School> {
-    try {
-      return await this.prisma.school.create({
-        data: {
-          ...payload,
-          email: payload.email ?? '',
-          notes: payload.notes ?? '',
-          phoneNumber: payload.phoneNumber || null,
-        },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
-        throw new NotFoundException('Patient not found');
-      }
-      throw error;
-    }
+  create(payload: CreateSchoolDto): Promise<School> {
+    return this.prisma.school.create({ data: this.schoolData(payload) });
   }
 
   async findAll(query: GetSchoolsDto): Promise<School[]> {
@@ -59,23 +38,48 @@ export class SchoolService {
     });
   }
 
-  async findOne(id: string): Promise<SchoolWithPatients> {
-    const school = await this.prisma.school.findUnique({
-      where: { id },
-      include: {
-        patientActivities: {
-          select: {
-            patient: { select: { id: true, name: true, surname: true } },
-          },
-          orderBy: [{ patient: { surname: 'asc' } }, { patientId: 'asc' }],
-        },
-      },
-    });
+  async findOne(id: string): Promise<School> {
+    const school = await this.prisma.school.findUnique({ where: { id } });
+
     if (!school) throw new NotFoundException('School not found');
-    const { patientActivities, ...details } = school;
+
+    return school;
+  }
+
+  async update(id: string, payload: CreateSchoolDto): Promise<School> {
+    return this.prisma.school
+      .update({
+        where: { id },
+        data: this.schoolData(payload),
+      })
+      .catch(this.handleMissingSchool);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.prisma.school
+      .delete({ where: { id } })
+      .catch(this.handleMissingSchool);
+  }
+
+  private schoolData(
+    payload: CreateSchoolDto,
+  ): Omit<School, 'id' | 'createdAt'> {
     return {
-      ...details,
-      patients: patientActivities.map(({ patient }) => patient),
+      ...payload,
+      email: payload.email ?? '',
+      notes: payload.notes ?? '',
+      phoneNumber: payload.phoneNumber || null,
     };
+  }
+
+  private handleMissingSchool(error: unknown): never {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2025'
+    ) {
+      throw new NotFoundException('School not found');
+    }
+
+    throw error;
   }
 }

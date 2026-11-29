@@ -1,0 +1,12 @@
+<app-row-actions-menu [label]="'Actions for ' + name()" [items]="items" [disabled]="disabled()" />
+@if (confirming()) {
+  <p-dialog [(visible)]="confirming" [modal]="true" header="Remove school"
+    [style]="{ width: '440px', maxWidth: '95vw' }" appendTo="body">
+    <p class="dialog-description">{{ name() }}</p>
+    <p>Permanently remove this school and its patient assignments?</p>
+    <div class="dialog-actions">
+      <p-button (onClick)="confirming.set(false)" [text]="true" label="Cancel" severity="secondary" />
+      <p-button (onClick)="confirmRemoval()" [disabled]="disabled()" label="Remove school" severity="danger" />
+    </div>
+  </p-dialog>
+}

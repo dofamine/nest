@@ -10,14 +10,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
-import {
-  ICreateSchool,
-  ISchool,
-} from '../../../../../../core/models/school.model';
+import { ISchool } from '../../../../../../core/models/school.model';
 import { SchoolService } from '../../../../../../core/services/school.service';
 import { errorMessage } from '../../../../../../core/utils/error-message';
 import { SchoolCardComponent } from '../school-card/school-card.component';
-import { SchoolCreateDialogComponent } from '../../../../../../shared/components/school-create-dialog/school-create-dialog.component';
+import { SchoolDialogComponent } from '../../../../../../shared/components/school-dialog/school-dialog.component';
 
 @Component({
   selector: 'app-patient-school',
@@ -27,7 +24,7 @@ import { SchoolCreateDialogComponent } from '../../../../../../shared/components
     ReactiveFormsModule,
     SelectModule,
     SchoolCardComponent,
-    SchoolCreateDialogComponent,
+    SchoolDialogComponent,
   ],
   templateUrl: './patient-school.component.html',
   styleUrl: './patient-school.component.css',
@@ -40,10 +37,9 @@ export class PatientSchoolComponent implements OnInit {
   readonly loading = output<boolean>();
   readonly error = signal('');
 
-  // School creation dialog state.
-  readonly isCreateSchoolModalShown = signal(false);
-  readonly creatingSchool = signal(false);
-  readonly createSchoolError = signal('');
+  // School dialog context.
+  readonly dialogVisible = signal(false);
+  readonly dialogSchool = signal<ISchool | null>(null);
 
   private readonly schoolList = signal<ISchool[] | null>(null);
   readonly options = computed(() =>
@@ -83,27 +79,22 @@ export class PatientSchoolComponent implements OnInit {
     if (school) this.changed.emit(id);
   }
 
-  onCreateNewSchool(): void {
-    this.createSchoolError.set('');
-    this.isCreateSchoolModalShown.set(true);
+  openSchoolDialog(school: ISchool | null): void {
+    this.dialogSchool.set(school);
+    this.dialogVisible.set(true);
   }
 
-  async createSchool(payload: ICreateSchool): Promise<void> {
-    if (this.creatingSchool()) return;
-
-    this.creatingSchool.set(true);
-    this.loading.emit(true);
-
-    try {
-      const school = await this.schools.create(payload);
-      this.isCreateSchoolModalShown.set(false);
-      await this.loadSchools();
+  onSchoolSaved(school: ISchool): void {
+    if (this.dialogSchool()) {
+      this.schoolList.update(
+        (items) =>
+          items?.map((item) => (item.id === school.id ? school : item)) ?? [
+            school,
+          ],
+      );
+    } else {
+      this.schoolList.update((items) => [...(items ?? []), school]);
       this.changed.emit(school.id);
-    } catch (error) {
-      this.createSchoolError.set(errorMessage(error));
-    } finally {
-      this.creatingSchool.set(false);
-      this.loading.emit(false);
     }
   }
 }

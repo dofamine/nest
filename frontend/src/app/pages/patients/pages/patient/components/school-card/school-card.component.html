@@ -1,10 +1,10 @@
 <article class="school-card">
   <header>
     <h3>
-      <a [routerLink]="['/schools', school().id]">
+      <button type="button" class="school-name" (click)="editSchool.emit()" [disabled]="disabled()">
         {{ school().name }} (#{{ school().number }})
-        <i aria-hidden="true" class="pi pi-arrow-up-right"></i>
-      </a>
+        <i aria-hidden="true" class="pi pi-pencil"></i>
+      </button>
     </h3>
     @if (removable()) {
       <p-button

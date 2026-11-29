@@ -1,7 +1,7 @@
 import {
   Component,
   input,
-  model,
+  computed,
   OnChanges,
   output,
   SimpleChanges,
@@ -14,15 +14,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
-import { ICreateSchool } from '../../../core/models/school.model';
+import { ICreateSchool, ISchool } from '../../../core/models/school.model';
 import { createRequiredTextControl } from '../../forms/required-text-control';
 import { ControlErrorPipe } from '../../pipes/control-error.pipe';
 import { PhoneInputComponent } from '../../forms/phone-input/phone-input.component';
-import { SCHOOL_TEXT_FIELDS } from './school-create-dialog.config';
+import { SCHOOL_FIELDS, SCHOOL_TEXT_FIELDS } from './school-form.config';
 
 interface ISchoolForm {
   name: FormControl<string>;
@@ -35,30 +34,32 @@ interface ISchoolForm {
 }
 
 @Component({
-  selector: 'app-school-create-dialog',
+  selector: 'app-school-form',
   imports: [
     ReactiveFormsModule,
     ButtonModule,
-    DialogModule,
     InputTextModule,
     TextareaModule,
     MessageModule,
     ControlErrorPipe,
     PhoneInputComponent,
   ],
-  templateUrl: './school-create-dialog.component.html',
-  styleUrl: './school-create-dialog.component.css',
+  templateUrl: './school-form.component.html',
+  styleUrl: './school-form.component.css',
 })
-export class SchoolCreateDialogComponent implements OnChanges {
-  // Dialog state and submit intent.
-  readonly visible = model(false);
-  readonly disabled = input(false);
+export class SchoolFormComponent implements OnChanges {
+  // Form context and user intents.
+  readonly school = input<ISchool | null>(null);
+  readonly cancelled = output<void>();
   readonly saving = input(false);
   readonly error = input('');
-  readonly submitted = output<Omit<ICreateSchool, 'patientId'>>();
+  readonly submitted = output<ICreateSchool>();
 
   // Form controls and field presentation.
-  readonly textFields = Object.values(SCHOOL_TEXT_FIELDS);
+  readonly fields = SCHOOL_FIELDS;
+  readonly submitLabel = computed(() =>
+    this.school() ? 'Save changes' : 'Create school',
+  );
   readonly form: FormGroup<ISchoolForm>;
 
   constructor(private readonly formBuilder: NonNullableFormBuilder) {
@@ -66,7 +67,14 @@ export class SchoolCreateDialogComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['visible']?.currentValue) this.form.reset();
+    if (changes['school']) {
+      const school = this.school();
+      this.form.reset({
+        ...school,
+        phoneNumber: school?.phoneNumber ?? '',
+        notes: school?.notes ?? '',
+      });
+    }
 
     if (!changes['saving']) return;
 
@@ -78,7 +86,7 @@ export class SchoolCreateDialogComponent implements OnChanges {
   }
 
   submit(): void {
-    if (this.disabled() || this.saving()) return;
+    if (this.saving() || (this.school() && this.form.pristine)) return;
 
     this.form.markAllAsTouched();
     const values = this.form.getRawValue();

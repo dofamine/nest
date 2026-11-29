@@ -1,0 +1,87 @@
+<form (ngSubmit)="submit()" [formGroup]="form">
+  <p class="muted">Fields marked * are required.</p>
+  <div>
+    @for (field of fields; track field.key) {
+      @let control = form.controls[field.key];
+      @let invalid = control.invalid && (control.touched || control.dirty);
+      <div class="form-field">
+        <label [for]="'school-' + field.key"
+          >{{ field.label }}{{ field.required ? ' *' : '' }}</label
+        >
+        @switch (field.type) {
+          @case ('number') {
+            <input
+              id="school-number"
+              type="number"
+              formControlName="number"
+              min="1"
+              max="2147483647"
+              step="1"
+              [invalid]="invalid"
+              pInputText
+              required
+            />
+          }
+          @case ('textarea') {
+            <textarea
+              id="school-notes"
+              formControlName="notes"
+              maxlength="5000"
+              rows="4"
+              [invalid]="invalid"
+              pTextarea
+            ></textarea>
+          }
+          @case ('tel') {
+            <app-phone-input
+              inputId="school-phoneNumber"
+              formControlName="phoneNumber"
+              [invalid]="invalid"
+            />
+          }
+          @default {
+            <input
+              [id]="'school-' + field.key"
+              [formControlName]="field.key"
+              [type]="field.type"
+              [autocomplete]="field.autocomplete"
+              [maxlength]="field.maxLength"
+              [required]="field.required"
+              [invalid]="invalid"
+              pInputText
+            />
+          }
+        }
+        @if (invalid) {
+          <small class="field-error" role="alert">
+            {{
+              field.key === 'number'
+                ? 'Enter a whole number between 1 and 2147483647.'
+                : (control.errors | controlError)
+            }}
+          </small>
+        }
+      </div>
+    }
+  </div>
+  @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+  }
+  <div class="dialog-actions">
+    <p-button
+      (onClick)="cancelled.emit()"
+      [disabled]="saving()"
+      [text]="true"
+      label="Cancel"
+      severity="secondary"
+      type="button"
+    />
+    <p-button
+      [disabled]="saving() || form.invalid || (!!school() && form.pristine)"
+      [loading]="saving()"
+      [icon]="school() ? 'pi pi-save' : 'pi pi-check'"
+      [label]="submitLabel()"
+      type="submit"
+    />
+  </div>
+</form>

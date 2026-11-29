@@ -2,9 +2,7 @@ import '@angular/compiler';
 import {
   createEnvironmentInjector,
   type EnvironmentInjector,
-  runInInjectionContext,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SchoolService } from '../src/app/core/services/school.service';
 import { SchoolsPage } from '../src/app/pages/schools/schools.page';
@@ -27,11 +25,11 @@ describe('Schools table loading', () => {
     injector = createEnvironmentInjector(
       [
         { provide: SchoolService, useValue: { getSchools: fetch } },
-        { provide: Router, useValue: { navigate: vi.fn() } },
       ],
       null as unknown as EnvironmentInjector,
     );
-    page = runInInjectionContext(injector, () => new SchoolsPage());
+    page = new SchoolsPage(injector.get(SchoolService));
+    page.ngOnInit();
     return page;
   }
 
@@ -54,7 +52,7 @@ describe('Schools table loading', () => {
     finish([item, { ...item, id: 'second' }]);
     await vi.waitFor(() => expect(page.loading()).toBe(false));
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(page.tableItems().map((row) => row.id)).toEqual(['first', 'second']);
+    expect(page.items().map((row) => row.id)).toEqual(['first', 'second']);
     expect(page.error()).toBe('');
   });
 

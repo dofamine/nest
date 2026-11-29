@@ -1,0 +1,12 @@
+.school-name {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--portal-accent);
+  cursor: pointer;
+  text-align: start;
+}
+.school-name:hover {
+  text-decoration: underline;
+}

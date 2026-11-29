@@ -32,3 +32,10 @@ export const SCHOOL_TEXT_FIELDS = {
     maxLength: 254,
   },
 } as const;
+
+export const SCHOOL_FIELDS = [
+  { key: 'number', label: 'School number', required: true, type: 'number' },
+  ...Object.values(SCHOOL_TEXT_FIELDS),
+  { key: 'phoneNumber', label: 'Phone number', required: false, type: 'tel' },
+  { key: 'notes', label: 'Notes', required: false, type: 'textarea' },
+] as const;

@@ -17,21 +17,17 @@
       label="Clear filters"
     />
     <p-button
-      (onClick)="openCreateSchool()"
-      [disabled]="loading() || creatingSchool()"
+      (onClick)="openSchoolDialog(null)"
+      [disabled]="loading() || removing()"
       class="add-school"
       icon="pi pi-plus"
       label="Add school"
       type="button"
     />
   </div>
-  <app-school-create-dialog
-    (submitted)="createSchool($event)"
-    [(visible)]="createSchoolVisible"
-    [disabled]="loading()"
-    [error]="createSchoolError()"
-    [saving]="creatingSchool()"
-  />
+  @if (dialogVisible()) {
+    <app-school-dialog [school]="dialogSchool()" (saved)="getSchools()" (closed)="dialogVisible.set(false)" />
+  }
   @if (error()) {
     <div class="page-feedback" role="alert">
       <p-message severity="error">{{ error() }}</p-message>
@@ -47,6 +43,8 @@
     #directoryTable
     [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso', 'number']"
     [loading]="loading()"
+    [paginator]="true"
+    [rows]="30"
     [scrollable]="true"
     [value]="items()"
     dataKey="id"
@@ -71,6 +69,7 @@
           Created
           <p-sortIcon field="createdAt" />
         </th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-school>
@@ -81,9 +80,8 @@
             >{{ school.name.slice(0, 2).toUpperCase() }}</span
             >
             <div class="identity">
-              <a [routerLink]="['/schools', school.id]" class="identity-name"
-              >{{ school.name }}</a
-              >
+              <button type="button" class="school-name identity-name" (click)="openSchoolDialog(school)"
+                [disabled]="loading() || removing()">{{ school.name }}</button>
               @if (school.email) {
                 <span class="identity-email">{{ school.email }}</span>
               }
@@ -98,11 +96,15 @@
         <td class="date-cell">
           {{ (school.createdAt | date: 'MMM d, y') || '—' }}
         </td>
+        <td>
+          <app-school-actions-menu [name]="school.name" [disabled]="removing() || loading()"
+            (removeSchool)="removeSchool(school.id)" />
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td class="empty-state" colspan="5">
+        <td class="empty-state" colspan="6">
           @if (loading()) {
             Loading schools…
           } @else if (error()) {

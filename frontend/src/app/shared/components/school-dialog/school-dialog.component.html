@@ -1,0 +1,19 @@
+<p-dialog
+  [visible]="true"
+  (visibleChange)="!$event && closed.emit()"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [draggable]="false"
+  [modal]="true"
+  [style]="{ width: '580px', maxWidth: '95vw' }"
+  appendTo="body"
+  [header]="title()"
+>
+  <app-school-form
+    [school]="school()"
+    [saving]="saving()"
+    [error]="error()"
+    (submitted)="saveSchool($event)"
+    (cancelled)="closed.emit()"
+  />
+</p-dialog>

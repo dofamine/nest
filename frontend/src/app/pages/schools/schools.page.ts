@@ -1,51 +1,54 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { Table, TableModule } from 'primeng/table';
-import { ICreateSchool, ISchool } from '../../core/models/school.model';
+import { ISchool } from '../../core/models/school.model';
 import { SchoolService } from '../../core/services/school.service';
 import { errorMessage } from '../../core/utils/error-message';
-import { SchoolCreateDialogComponent } from '../../shared/components/school-create-dialog/school-create-dialog.component';
+import { SchoolDialogComponent } from '../../shared/components/school-dialog/school-dialog.component';
+import { SchoolActionsMenuComponent } from './components/school-actions-menu/school-actions-menu.component';
 import { ContactComponent } from '../../shared/components/contact/contact.component';
 
 @Component({
   selector: 'app-schools-page',
   imports: [
     DatePipe,
-    RouterLink,
     ReactiveFormsModule,
     TableModule,
     ButtonModule,
     InputTextModule,
     MessageModule,
-    SchoolCreateDialogComponent,
+    SchoolDialogComponent,
     ContactComponent,
+    SchoolActionsMenuComponent,
   ],
   templateUrl: './schools.page.html',
-  styleUrls: ['./schools.page.css', '../../shared/styles/directory-table.css'],
+  styleUrls: [
+    '../../shared/styles/directory-table.css',
+    '../../shared/styles/school-name.css',
+  ],
 })
-export class SchoolsPage implements OnDestroy {
+export class SchoolsPage implements OnInit, OnDestroy {
+  // Directory data and requests.
+  readonly removing = signal(false);
   readonly items = signal<ISchool[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
 
-  // School creation dialog state.
-  createSchoolVisible = signal(false);
-  readonly creatingSchool = signal(false);
-  readonly createSchoolError = signal('');
+  // A null school opens the dialog in create mode.
+  readonly dialogSchool = signal<ISchool | null>(null);
+  readonly dialogVisible = signal(false);
 
-  readonly filtersForm = new FormGroup({
-    search: new FormControl('', { nonNullable: true }),
-  });
-  private readonly schools = inject(SchoolService);
-  private readonly router = inject(Router);
+  // Search form and lifecycle.
+  readonly filtersForm = this.initializeFilters();
   private destroyed = false;
 
-  constructor() {
+  constructor(private readonly schools: SchoolService) {}
+
+  ngOnInit(): void {
     void this.getSchools();
   }
 
@@ -63,36 +66,42 @@ export class SchoolsPage implements OnDestroy {
     }
   }
 
+  async removeSchool(id: string): Promise<void> {
+    if (this.loading() || this.removing()) return;
+
+    this.removing.set(true);
+
+    try {
+      await this.schools.remove(id);
+      if (!this.destroyed) await this.getSchools();
+    } catch (error) {
+      if (!this.destroyed) this.error.set(errorMessage(error));
+    } finally {
+      this.removing.set(false);
+    }
+  }
+
+  private initializeFilters(): FormGroup<ISchoolFiltersForm> {
+    return new FormGroup({
+      search: new FormControl('', { nonNullable: true }),
+    });
+  }
+
   clearFilters(table: Table): void {
     this.filtersForm.reset();
     table.clear();
   }
 
-  openCreateSchool(): void {
-    this.createSchoolError.set('');
-    this.createSchoolVisible.set(true);
-  }
-
-  async createSchool(payload: ICreateSchool): Promise<void> {
-    if (this.loading() || this.creatingSchool()) return;
-
-    this.creatingSchool.set(true);
-    this.createSchoolError.set('');
-
-    try {
-      const school = await this.schools.create(payload);
-      if (this.destroyed) return;
-
-      this.createSchoolVisible.set(false);
-      void this.router.navigate(['/schools', school.id]);
-    } catch (error) {
-      this.createSchoolError.set(errorMessage(error));
-    } finally {
-      this.creatingSchool.set(false);
-    }
+  openSchoolDialog(school: ISchool | null): void {
+    this.dialogSchool.set(school);
+    this.dialogVisible.set(true);
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
   }
+}
+
+interface ISchoolFiltersForm {
+  search: FormControl<string>;
 }

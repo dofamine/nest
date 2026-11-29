@@ -88,22 +88,12 @@ describe('SchoolService', () => {
     );
   });
 
-  it('includes assigned patients in school details', async () => {
-    const school = {
-      id: 'school-a',
-      ...payload,
-      patients: [{ id: 'patient-a' }],
-    };
-    prisma.school.findUnique.mockResolvedValue({
-      id: school.id,
-      ...payload,
-      patientActivities: [{ patient: school.patients[0] }],
-    });
-    expect(await service.findOne('school-a')).toEqual(school);
-    expect(
-      prisma.school.findUnique.mock.calls[0][0].include.patientActivities.select
-        .patient.select,
-    ).toEqual({ id: true, name: true, surname: true });
+  it('loads school details by ID', async () => {
+    const school = { id: 'school-a', ...payload };
+    prisma.school.findUnique.mockResolvedValue(school);
+
+    expect(await service.findOne(school.id)).toEqual(school);
+    expect(prisma.school.findUnique).toHaveBeenCalledWith({ where: { id: school.id } });
   });
 });
 
