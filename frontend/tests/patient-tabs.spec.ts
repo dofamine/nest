@@ -203,7 +203,7 @@ describe('patient tab forms and API calls', () => {
     notes: null,
     treatments: [
       { id: 'old-1', treatments: ['logo'], frequency: 'weekly' },
-      { id: 'old-2', treatments: ['npa'], frequency: 'monthly' },
+      { id: 'old-2', treatments: ['tnpm'], frequency: 'monthly' },
     ],
   };
 
@@ -243,7 +243,7 @@ describe('patient tab forms and API calls', () => {
       diagnosis: null,
       diagnosisDate: null,
       notes: null,
-      treatments: [{ treatments: ['npa'], frequency: 'monthly' }],
+      treatments: [{ treatments: ['tnpm'], frequency: 'monthly' }],
     });
 
     component.removeTreatment(0);

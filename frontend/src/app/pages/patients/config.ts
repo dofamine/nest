@@ -4,9 +4,9 @@ export const MAX_TREATMENT_GROUPS = 100;
 
 export const TREATMENT_LABELS = {
   [ETreatment.logo]: 'Speech therapy',
-  [ETreatment.npa]: 'NPA',
+  [ETreatment.tnpm]: 'TNPM',
   [ETreatment.psycotherapia]: 'Psychotherapy',
-  [ETreatment.parent_training]: 'Parent training',
+  [ETreatment.tuttoraggio]: 'Tuttoraggio',
 } satisfies Record<ETreatment, string>;
 
 export const ACTIVITY_LABELS = {

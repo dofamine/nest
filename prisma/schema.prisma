@@ -210,9 +210,9 @@ model Patient {
 
 enum ETreatment {
   logo
-  npa
+  tnpm
   psycotherapia
-  parent_training
+  tuttoraggio
 }
 
 enum EActivity {
