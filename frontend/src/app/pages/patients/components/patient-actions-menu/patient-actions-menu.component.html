@@ -1,0 +1,23 @@
+<app-row-actions-menu
+  [label]="'Actions for ' + name()"
+  [items]="items()"
+  [disabled]="disabled()"
+/>
+@if (dialog(); as details) {
+  <p-dialog
+    (visibleChange)="!$event && selected.set(null)"
+    [header]="details.title"
+    [modal]="true"
+    [style]="{ width: '440px', maxWidth: '95vw' }"
+    [visible]="true"
+    appendTo="body"
+  >
+    <p class="dialog-description">{{ name() }}</p>
+    <p>{{ details.message }}</p>
+    <div class="dialog-actions">
+      <p-button (onClick)="selected.set(null)" [text]="true" label="Cancel" severity="secondary" />
+      <p-button (onClick)="confirm()" [disabled]="disabled()" [label]="details.label"
+        [severity]="selected() === 'deletePatient' ? 'danger' : 'primary'" />
+    </div>
+  </p-dialog>
+}

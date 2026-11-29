@@ -1,4 +1,4 @@
-import { EActivity, ETreatment } from '@prisma-shared/enums';
+import { EActivity, EPatientStatus, ETreatment } from '@prisma-shared/enums';
 
 export const MAX_TREATMENT_GROUPS = 100;
 
@@ -24,3 +24,15 @@ export const ACTIVITY_OPTIONS = Object.values(EActivity).map((value) => ({
   label: ACTIVITY_LABELS[value],
   value,
 }));
+
+export const PATIENT_STATUS_SEVERITY = {
+  active: 'success',
+  pending: 'warn',
+  deactivated: 'secondary',
+} as const satisfies Record<EPatientStatus, string>;
+
+export const PATIENT_STATUS_OPTIONS = [
+  { label: 'Active', value: EPatientStatus.active },
+  { label: 'Pending', value: EPatientStatus.pending },
+  { label: 'Deactivated', value: EPatientStatus.deactivated },
+];

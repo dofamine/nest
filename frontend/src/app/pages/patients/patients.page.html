@@ -46,8 +46,10 @@
   >
     <p-table
       #patientsTable
-      [globalFilterFields]="['displayName', 'fiscalCode', 'email', 'school.name']"
+      [globalFilterFields]="['displayName', 'fiscalCode', 'email']"
       [loading]="isDataLoading()"
+      [paginator]="true"
+      [rows]="30"
       [scrollable]="true"
       [value]="tablePatients()"
       dataKey="id"
@@ -59,84 +61,24 @@
             Patient
             <p-sortIcon field="displayName" />
           </th>
+          <th pSortableColumn="fiscalCode" scope="col">
+            Fiscal code
+            <p-sortIcon field="fiscalCode" />
+          </th>
           <th pSortableColumn="birthday" scope="col">
             Birthday
             <p-sortIcon field="birthday" />
           </th>
-          <th pSortableColumn="treatmentsTypes" scope="col">
-            Treatment
-            <p-sortIcon field="treatmentsTypes" />
-          </th>
-          <th pSortableColumn="activity" scope="col">
-            Activity
-            <p-sortIcon field="activity" />
-          </th>
-          <th pSortableColumn="school.name" scope="col">
-            School
-            <p-sortIcon field="school.name" />
+          <th pSortableColumn="status" scope="col">
+            Status
+            <p-sortIcon field="status" />
           </th>
           <th pSortableColumn="createdAt" scope="col">
             Patient since
             <p-sortIcon field="createdAt" />
           </th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
         </tr>
-        <!--        <tr class="filter-row">-->
-        <!--          <th scope="col"></th>-->
-        <!--          <th scope="col"></th>-->
-        <!--          <th scope="col">-->
-        <!--            <p-columnFilter-->
-        <!--              [showClearButton]="false"-->
-        <!--              [showMenu]="false"-->
-        <!--              field="treatmentTypes"-->
-        <!--              matchMode="contains"-->
-        <!--            >-->
-        <!--              <ng-template #filter let-filter="filterCallback">-->
-        <!--                <p-multi-select-->
-        <!--                  (onChange)="filter($event.value)"-->
-        <!--                  (onClear)="filter('')"-->
-        <!--                  [formControl]="filtersForm.controls.treatment"-->
-        <!--                  [options]="treatments"-->
-        <!--                  [showClear]="true"-->
-        <!--                  appendTo="body"-->
-        <!--                  ariaLabel="Filter by treatment"-->
-        <!--                  optionLabel="label"-->
-        <!--                  optionValue="value"-->
-        <!--                  placeholder="Any treatment"-->
-        <!--                  size="small"-->
-        <!--                />-->
-        <!--              </ng-template>-->
-        <!--            </p-columnFilter>-->
-        <!--          </th>-->
-        <!--          <th scope="col">-->
-        <!--            <p-columnFilter-->
-        <!--              [showClearButton]="false"-->
-        <!--              [showMenu]="false"-->
-        <!--              field="activity"-->
-        <!--              matchMode="equals"-->
-        <!--            >-->
-        <!--              <ng-template #filter let-filter="filterCallback">-->
-        <!--                <p-select-->
-        <!--                  (onChange)="filter($event.value)"-->
-        <!--                  [formControl]="filtersForm.controls.activity"-->
-        <!--                  [options]="activities"-->
-        <!--                  [showClear]="true"-->
-        <!--                  appendTo="body"-->
-        <!--                  ariaLabel="Filter by activity"-->
-        <!--                  optionLabel="label"-->
-        <!--                  optionValue="value"-->
-        <!--                  placeholder="Any activity"-->
-        <!--                  size="small"-->
-        <!--                />-->
-        <!--              </ng-template>-->
-        <!--            </p-columnFilter>-->
-        <!--          </th>-->
-        <!--          <th scope="col">-->
-        <!--            <span class="sr-only">No school column filter</span>-->
-        <!--          </th>-->
-        <!--          <th scope="col">-->
-        <!--            <span class="sr-only">No patient-since filter</span>-->
-        <!--          </th>-->
-        <!--        </tr>-->
       </ng-template>
 
       <ng-template #body let-patient>
@@ -144,16 +86,32 @@
           <td>
             <div class="identity">
               <a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a>
-              <span class="muted">{{ patient.fiscalCode }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="fiscal-code">
+              {{ patient.fiscalCode || '—' }}
+              @if (patient.fiscalCode) {
+                <button (cdkCopyToClipboardCopied)="onFiscalCodeCopied($event)"
+                        [cdkCopyToClipboard]="patient.fiscalCode" class="p-button-text p-button-secondary p-button-sm"
+                        pButton title="Copy fiscal code"
+                        type="button">
+                  <i class="pi pi-copy"></i>
+                </button>
+              }
             </div>
           </td>
           <td class="date-cell">
             {{ (patient.birthday | date: 'MMM d, y') || '—' }}
           </td>
-          <td>{{ patient.treatmentTypes | treatmentLabel }}</td>
-          <td>{{ patient.activity | activityLabel }}</td>
-          <td>{{ patient.school ? patient.school.name + ' | №' + patient.school.number : '—' }}</td>
+          <td>
+            <p-tag [severity]="patient.statusSeverity" [value]="patient.status" />
+          </td>
           <td class="date-cell">{{ patient.createdAt | date: 'MMM d, y' }}</td>
+          <td>
+            <app-patient-actions-menu (action)="onAction(patient, $event)" [disabled]="isDataLoading() || saving()"
+                                      [name]="patient.displayName" [status]="patient.status" />
+          </td>
         </tr>
       </ng-template>
 

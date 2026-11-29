@@ -7,7 +7,7 @@ import {
 import type { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { MenuModule } from 'primeng/menu';
+import { RowActionsMenuComponent } from '../../../../shared/components/row-actions-menu/row-actions-menu.component';
 import { SelectModule } from 'primeng/select';
 import {
   EUserRole,
@@ -29,7 +29,7 @@ import type { IUserActionRequest, IUserRoleForm } from './user-action.model';
     ReactiveFormsModule,
     ButtonModule,
     DialogModule,
-    MenuModule,
+    RowActionsMenuComponent,
     SelectModule,
   ],
   templateUrl: './user-actions-menu.component.html',

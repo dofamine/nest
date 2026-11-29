@@ -15,10 +15,12 @@ import { IPatientPreview } from '../../core/models/patient.model';
 import { PatientService } from '../../core/services/patient.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { errorMessage } from '../../core/utils/error-message';
-import { ACTIVITY_OPTIONS, TREATMENT_OPTIONS } from './config';
-import { ActivityLabelPipe } from './pipes/activity-label.pipe';
-import { TreatmentLabelPipe } from './pipes/treatment-label.pipe';
-import { EActivity, ETreatment } from '@prisma-shared/enums';
+import { PATIENT_STATUS_SEVERITY } from './config';
+import { PatientActionsMenuComponent } from './components/patient-actions-menu/patient-actions-menu.component';
+import type { TPatientAction } from './components/patient-actions-menu/config';
+import { ClipboardModule } from '@angular/cdk/clipboard';
+import { TagModule } from 'primeng/tag';
+import { EPatientStatus } from '@prisma-shared/enums';
 
 @Component({
   selector: 'app-patients-page',
@@ -30,18 +32,22 @@ import { EActivity, ETreatment } from '@prisma-shared/enums';
     InputTextModule,
     SelectModule,
     TableModule,
-    ActivityLabelPipe,
-    TreatmentLabelPipe,
+    ClipboardModule,
+    TagModule,
+    PatientActionsMenuComponent,
   ],
   templateUrl: './patients.page.html',
   styleUrl: './patients.page.css',
 })
 export class PatientsPage implements OnInit {
+  // Table data and filters.
   readonly data = signal<IPatientPreview[]>([]);
-  readonly treatments = TREATMENT_OPTIONS;
-  readonly activities = ACTIVITY_OPTIONS;
+  readonly statusFilter = new FormControl<EPatientStatus | null>(null);
   readonly filtersForm: FormGroup<IPatientFiltersForm>;
   readonly tablePatients = computed(() => this.getTablePatients());
+
+  // Request state.
+  readonly saving = signal(false);
   private readonly loadState = signal<'idle' | 'loading' | 'loaded' | 'error'>(
     'idle',
   );
@@ -79,37 +85,75 @@ export class PatientsPage implements OnInit {
     }
   }
 
+  async onAction(
+    patient: IPatientPreview,
+    action: TPatientAction,
+  ): Promise<void> {
+    if (this.saving() || this.isDataLoading()) return;
+
+    this.saving.set(true);
+
+    try {
+      switch (action) {
+        case 'deletePatient':
+          await this.patients.deletePatient(patient.id);
+          break;
+        case 'activate':
+          await this.patients.setPatientStatus(
+            patient.id,
+            EPatientStatus.active,
+          );
+          break;
+        case 'deactivate':
+          await this.patients.setPatientStatus(
+            patient.id,
+            EPatientStatus.deactivated,
+          );
+          break;
+      }
+
+      await this.getPatients();
+    } catch (error) {
+      this.notifications.error(errorMessage(error));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  onFiscalCodeCopied(copied: boolean): void {
+    if (copied) {
+      this.notifications.success('Fiscal code copied.');
+    } else {
+      this.notifications.info('Select the fiscal code and copy it manually.');
+    }
+  }
+
   protected clearFilters(table: Table): void {
     this.filtersForm.reset();
+    this.statusFilter.reset();
     table.clear();
   }
 
   private getTablePatients(): IDataRow[] {
     return this.data().map((patient) => ({
       ...patient,
+      statusSeverity: PATIENT_STATUS_SEVERITY[patient.status],
       displayName: `${patient.surname} ${patient.name}`.trim(),
-      treatmentTypes: [
-        ...new Set(patient.treatments?.flatMap(({ types }) => types) ?? []),
-      ],
     }));
   }
 
   private initializePatientFilters(): FormGroup<IPatientFiltersForm> {
     return this.formBuilder.group({
       search: '',
-      treatment: new FormControl<ETreatment | null>(null),
-      activity: new FormControl<EActivity | null>(null),
     });
   }
 }
 
 interface IPatientFiltersForm {
   search: FormControl<string>;
-  treatment: FormControl<ETreatment | null>;
-  activity: FormControl<EActivity | null>;
 }
 
 interface IDataRow extends IPatientPreview {
+  statusSeverity: (typeof PATIENT_STATUS_SEVERITY)[EPatientStatus];
   displayName: string;
-  treatmentTypes: string[];
 }
