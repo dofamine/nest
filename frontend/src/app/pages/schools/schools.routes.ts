@@ -10,7 +10,8 @@ export const schoolsRoutes: Routes = [
   },
   {
     path: ':id',
-    loadComponent: () => import('./school.page').then((m) => m.SchoolPage),
+    loadComponent: () =>
+      import('./pages/school.page').then((m) => m.SchoolPage),
     resolve: { school: schoolResolver },
     title: 'School · Logo Portal',
   },

@@ -4,17 +4,26 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { map } from 'rxjs';
-import { ICreateSchool, ISchoolDetails } from '../../core/models/school.model';
-import { SchoolService } from '../../core/services/school.service';
-import { errorMessage } from '../../core/utils/error-message';
-import { SchoolCreateDialogComponent } from '../../shared/components/school-create-dialog/school-create-dialog.component';
-import { TelHrefPipe } from '../../shared/pipes/tel-href-pipe';
+import {
+  ICreateSchool,
+  ISchoolDetails,
+} from '../../../core/models/school.model';
+import { SchoolService } from '../../../core/services/school.service';
+import { errorMessage } from '../../../core/utils/error-message';
+import { SchoolCreateDialogComponent } from '../../../shared/components/school-create-dialog/school-create-dialog.component';
+import { TelHrefPipe } from '../../../shared/pipes/tel-href-pipe';
 
 @Component({
   selector: 'app-school-page',
-  imports: [ButtonModule, DatePipe, RouterLink, SchoolCreateDialogComponent, TelHrefPipe],
+  imports: [
+    ButtonModule,
+    DatePipe,
+    RouterLink,
+    SchoolCreateDialogComponent,
+    TelHrefPipe,
+  ],
   templateUrl: './school.page.html',
-  styleUrl: './schools.page.css',
+  styleUrl: '../schools.page.css',
 })
 export class SchoolPage {
   // School creation dialog state.
@@ -23,13 +32,13 @@ export class SchoolPage {
   readonly createSchoolError = signal('');
 
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   readonly school = toSignal(
     this.route.data.pipe(map((data) => data['school'] as ISchoolDetails)),
     {
       initialValue: this.route.snapshot.data['school'] as ISchoolDetails,
     },
   );
+  private readonly router = inject(Router);
 
   constructor(
     private readonly schools: SchoolService,

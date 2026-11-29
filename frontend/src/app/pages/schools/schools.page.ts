@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -34,25 +34,13 @@ export class SchoolsPage implements OnDestroy {
   readonly error = signal('');
 
   // School creation dialog state.
-  readonly createSchoolVisible = signal(false);
+  createSchoolVisible = signal(false);
   readonly creatingSchool = signal(false);
   readonly createSchoolError = signal('');
 
   readonly filtersForm = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
-    identity: new FormControl('', { nonNullable: true }),
-    number: new FormControl('', { nonNullable: true }),
-    notes: new FormControl('', { nonNullable: true }),
   });
-  readonly tableItems = computed(() =>
-    this.items().map((item) => ({
-      ...item,
-      displayName: item.name,
-      identitySearch: `${item.name} ${item.email}`,
-      numberSearch: String(item.number),
-      createdAtSort: Date.parse(item.createdAt),
-    })),
-  );
   private readonly schools = inject(SchoolService);
   private readonly router = inject(Router);
   private destroyed = false;

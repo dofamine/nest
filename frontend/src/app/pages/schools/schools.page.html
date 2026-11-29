@@ -1,4 +1,4 @@
-<section class="schools-panel table-panel" aria-label="Schools management">
+<section aria-label="Schools management" class="schools-panel table-panel">
   <div [formGroup]="filtersForm" class="table-toolbar">
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
@@ -26,108 +26,51 @@
     />
   </div>
   <app-school-create-dialog
+    (submitted)="createSchool($event)"
     [(visible)]="createSchoolVisible"
     [disabled]="loading()"
-    [saving]="creatingSchool()"
     [error]="createSchoolError()"
-    (submitted)="createSchool($event)"
+    [saving]="creatingSchool()"
   />
   @if (error()) {
-  <div class="page-feedback" role="alert">
-    <p-message severity="error">{{ error() }}</p-message>
-    <p-button
-      (onClick)="getSchools()"
-      [disabled]="loading()"
-      [text]="true"
-      label="Retry"
-    />
-  </div>
+    <div class="page-feedback" role="alert">
+      <p-message severity="error">{{ error() }}</p-message>
+      <p-button
+        (onClick)="getSchools()"
+        [disabled]="loading()"
+        [text]="true"
+        label="Retry"
+      />
+    </div>
   }
   <p-table
     #directoryTable
-    [globalFilterFields]="['displayName', 'email', 'phoneNumber', 'notes', 'numberSearch']"
+    [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso', 'number']"
     [loading]="loading()"
     [scrollable]="true"
-    [value]="tableItems()"
+    [value]="items()"
     dataKey="id"
     scrollHeight="flex"
   >
     <ng-template #header>
       <tr>
-        <th pSortableColumn="displayName" scope="col">
-          School <p-sortIcon field="displayName" />
+        <th pSortableColumn="name" scope="col">
+          School
+          <p-sortIcon field="name" />
         </th>
         <th pSortableColumn="number" scope="col">
-          Number <p-sortIcon field="number" />
+          Number
+          <p-sortIcon field="number" />
         </th>
         <th scope="col">Contacts</th>
-        <th pSortableColumn="notes" scope="col">
-          Notes <p-sortIcon field="notes" />
+        <th pSortableColumn="plesso" scope="col">
+          Plesso
+          <p-sortIcon field="plesso" />
         </th>
-        <th pSortableColumn="createdAtSort" scope="col">
-          Created <p-sortIcon field="createdAtSort" />
+        <th pSortableColumn="createdAt" scope="col">
+          Created
+          <p-sortIcon field="createdAt" />
         </th>
-      </tr>
-      <tr class="filter-row">
-        <th scope="col">
-          <p-columnFilter
-            [showClearButton]="false"
-            [showMenu]="false"
-            field="identitySearch"
-            matchMode="contains"
-          >
-            <ng-template #filter let-filter="filterCallback">
-              <input
-                (input)="filter(filtersForm.controls.identity.value.trim())"
-                [formControl]="filtersForm.controls.identity"
-                aria-label="Filter by name or email"
-                pInputText
-                pSize="small"
-                placeholder="Name or email"
-              />
-            </ng-template>
-          </p-columnFilter>
-        </th>
-        <th scope="col">
-          <p-columnFilter
-            [showClearButton]="false"
-            [showMenu]="false"
-            field="numberSearch"
-            matchMode="contains"
-          >
-            <ng-template #filter let-filter="filterCallback">
-              <input
-                (input)="filter(filtersForm.controls.number.value.trim())"
-                [formControl]="filtersForm.controls.number"
-                aria-label="Filter by school number"
-                pInputText
-                pSize="small"
-                placeholder="Number"
-              />
-            </ng-template>
-          </p-columnFilter>
-        </th>
-        <th scope="col"><span class="sr-only">No contacts filter</span></th>
-        <th scope="col">
-          <p-columnFilter
-            [showClearButton]="false"
-            [showMenu]="false"
-            field="notes"
-            matchMode="contains"
-          >
-            <ng-template #filter let-filter="filterCallback">
-              <input
-                (input)="filter(filtersForm.controls.notes.value.trim())"
-                [formControl]="filtersForm.controls.notes"
-                aria-label="Filter by notes"
-                pInputText
-                pSize="small"
-                placeholder="Notes"
-              />
-            </ng-template>
-          </p-columnFilter>
-        </th>
-        <th scope="col"><span class="sr-only">No created-date filter</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-school>
@@ -135,20 +78,23 @@
         <td>
           <div class="table-identity">
             <span aria-hidden="true" class="avatar"
-              >{{ school.displayName.slice(0, 2).toUpperCase() }}</span
+            >{{ school.name.slice(0, 2).toUpperCase() }}</span
             >
             <div class="identity">
               <a [routerLink]="['/schools', school.id]" class="identity-name"
-                >{{ school.displayName }}</a
+              >{{ school.name }}</a
               >
               @if (school.email) {
-              <span class="identity-email">{{ school.email }}</span> }
+                <span class="identity-email">{{ school.email }}</span>
+              }
             </div>
           </div>
         </td>
         <td>{{ school.number }}</td>
-        <td><app-contact [contact]="school" /></td>
-        <td class="notes">{{ school.notes || '—' }}</td>
+        <td>
+          <app-contact [contact]="school" />
+        </td>
+        <td class="notes">{{ school.plesso || '—' }}</td>
         <td class="date-cell">
           {{ (school.createdAt | date: 'MMM d, y') || '—' }}
         </td>
@@ -157,8 +103,14 @@
     <ng-template #emptymessage>
       <tr>
         <td class="empty-state" colspan="5">
-          @if (loading()) { Loading schools… } @else if (error()) { Schools are
-          unavailable. Please retry. } @else { There are no schools found }
+          @if (loading()) {
+            Loading schools…
+          } @else if (error()) {
+            Schools are
+              unavailable. Please retry.
+          } @else {
+            There are no schools found
+          }
         </td>
       </tr>
     </ng-template>
