@@ -7,8 +7,10 @@ import { PatientContactController } from './contacts/patient-contact.controller.
 import { Module } from '@nestjs/common';
 import { PatientController } from './personal-info/patient.controller.js';
 import { PatientService } from './personal-info/patient.service.js';
+import { S3StorageModule } from '../../core/configs/s3/s3-storage.module.js';
 
 @Module({
+  imports: [S3StorageModule],
   controllers: [
     PatientContactController,
     PatientCareController,
