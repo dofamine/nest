@@ -1,15 +1,12 @@
-<article class="patient-panel">
+<article [class.full-height-panel]="activeTab() === 'documents' || activeTab() === 'contacts'" class="patient-panel">
   <header>
     <h1 id="patient-title">{{ title() }}</h1>
-    <p class="muted">
-      Complete the required information, then add any optional details.
-    </p>
   </header>
 
   <p-tabs #tabs
-    (valueChange)="openTab(tabs, $event)"
-    [scrollable]="true"
-    [value]="activeTab()"
+          (valueChange)="openTab(tabs, $event)"
+          [scrollable]="true"
+          [value]="activeTab()"
   >
     <p-tablist>
       <p-tab value="personal">Personal Info</p-tab>
@@ -18,19 +15,26 @@
         [pTooltip]="isNewPatient() ? 'Create patient to enable Care' : ''"
         tooltipPosition="top"
         value="care"
-      >Care</p-tab>
+      >Care
+      </p-tab>
       <p-tab
         [disabled]="isNewPatient()"
         [pTooltip]="isNewPatient() ? 'Create patient to enable Activity' : ''"
         tooltipPosition="top"
         value="activity"
-      >Activity</p-tab>
+      >Activity
+      </p-tab>
       <p-tab
         [disabled]="isNewPatient()"
         [pTooltip]="isNewPatient() ? 'Create patient to enable Contacts' : ''"
         tooltipPosition="top"
         value="contacts"
-      >Contacts</p-tab>
+      >Contacts
+      </p-tab>
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Documents' : ''"
+             tooltipPosition="top" value="documents">
+        Documents
+      </p-tab>
     </p-tablist>
     <p-tabpanels>
       <p-tabpanel [value]="activeTab()">
@@ -38,14 +42,4 @@
       </p-tabpanel>
     </p-tabpanels>
   </p-tabs>
-
-  @if (patient(); as details) {
-    <section class="existing-details">
-      <p class="muted">
-        Patient since {{ details.createdAt | date: 'mediumDate' }} · Created by
-        {{ details.createdBy?.name || details.createdBy?.email }}
-        {{ details.createdBy?.surname }}
-      </p>
-    </section>
-  }
 </article>

@@ -15,7 +15,7 @@
       [saving]="saving()"
     />
   }
-  <div class="patient-contacts">
+  <div class="patient-contacts" [class.empty]="contacts().length === 0">
     @for (contact of contacts(); track contact.id) {
       <app-contact-card
         (removed)="removeContact(contact.id)"

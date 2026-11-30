@@ -1,0 +1,81 @@
+<p-dialog (visibleChange)="dismissed.emit()"
+          [closable]="!savingDocumentChanges()"
+          [closeOnEscape]="!savingDocumentChanges()"
+          [header]="title()"
+          [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
+          [visible]="true">
+  @let state = dialogPayload();
+  <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" class="document-form">
+    @if (state.action !== 'upload') {
+      <p>{{ state.doc.originalFileName }}</p>
+    }
+    @if (state.action === 'upload' || state.action === 'replace') {
+      <p-fileupload
+        (onClear)="selectFiles([])"
+        (onRemove)="removeFile($event.file)"
+        (onSelect)="selectFiles($event.currentFiles)"
+        [disabled]="savingDocumentChanges()"
+        [maxFileSize]="50 * 1024 * 1024"
+        [multiple]="state.action === 'upload'"
+        [showCancelButton]="!savingDocumentChanges()"
+        [showUploadButton]="false"
+        accept=".pdf,.doc,.docx"
+        cancelLabel="Clear files"
+        mode="advanced"
+      >
+        <ng-template #content let-files let-messages="messages" let-remove="removeFileCallback">
+          @for (message of messages; track $index) {
+            <p-message [severity]="message.severity">{{ message.text }}</p-message>
+          }
+          @for (file of files; track file; let index = $index) {
+            @let status = uploadStates().get(file);
+            <div class="queued-file">
+              <span class="queued-filename">{{ file.name }}</span>
+              @if (status === 'uploaded') {
+                <p-badge severity="success" value="Uploaded" />
+              } @else if (status === 'failed') {
+                <p-badge severity="danger" value="Failed" />
+                <p-button (onClick)="retryFileUpload(file)" [ariaLabel]="'Retry ' + file.name"
+                          [disabled]="savingDocumentChanges()"
+                          [text]="true" icon="pi pi-refresh" type="button" />
+              } @else {
+                <p-badge severity="warn" value="Pending" />
+              }
+              @if (!savingDocumentChanges() && status !== 'uploaded') {
+                <p-button (onClick)="remove($event, index)" [ariaLabel]="'Remove ' + file.name" [text]="true"
+                          icon="pi pi-times" type="button" />
+              }
+            </div>
+          } @empty {
+            <p>Drop {{ state.action === 'upload' ? 'documents' : 'a replacement' }} here. PDF, DOC or DOCX, up to 50 MiB
+              each.</p>
+          }
+        </ng-template>
+      </p-fileupload>
+    }
+    @if (state.action === 'update') {
+      <label for="document-name">Filename</label>
+      <div class="filename-input">
+        <input [maxLength]="255 - fileExtension().length" formControlName="name" id="document-name" pInputText />
+        <span>{{ fileExtension() }}</span>
+      </div>
+    }
+    @if (state.action === 'restore') {
+      <p>Cancel scheduled deletion and restore this document?</p>
+    }
+    @if (state.action === 'delete') {
+      <p>{{ state.doc.scheduledDeletionAt ? 'Permanently delete this document and all versions?' : 'Schedule this document and its versions for deletion in 30 days?' }}</p>
+    }
+    <div class="document-buttons">
+      <p-button (onClick)="dismissed.emit()"
+                [disabled]="savingDocumentChanges()"
+                [label]="hasUploadAttempts() ? 'Close' : 'Cancel'"
+                [text]="true" />
+      <p-button
+        [disabled]="savingDocumentChanges() || form.invalid || ((state.action === 'upload' || state.action === 'replace') && !pendingFiles().length)"
+        [label]="title()" [loading]="savingDocumentChanges()"
+        [severity]="state.action === 'delete' ? 'danger' : 'primary'"
+        type="submit" />
+    </div>
+  </form>
+</p-dialog>

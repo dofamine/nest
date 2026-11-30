@@ -1,3 +1,4 @@
+import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import {
   Component,
   DestroyRef,
@@ -33,7 +34,7 @@ import { patientId } from '../../../../resolvers/patient-tab.resolvers';
   templateUrl: './patient-contacts.component.html',
   styleUrls: ['../patient-tab.css', './patient-contacts.component.css'],
 })
-export class PatientContactsComponent implements OnInit {
+export class PatientContactsComponent implements OnInit, IUnsavedChangesPage {
   // Contact list and request state.
   readonly contacts = signal<IPatientContact[]>([]);
   readonly saving = signal(false);

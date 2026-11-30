@@ -1,3 +1,4 @@
+import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -43,7 +44,7 @@ import type { IPatientPersonalInfoRouteData } from '../../../../resolvers/patien
   templateUrl: './patient-personal.component.html',
   styleUrls: ['../patient-tab.css', './patient-personal.component.css'],
 })
-export class PatientPersonalComponent implements OnInit {
+export class PatientPersonalComponent implements OnInit, IUnsavedChangesPage {
   // Personal details form.
   readonly form: FormGroup<IPatientPersonalForm>;
 

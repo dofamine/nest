@@ -11,3 +11,17 @@
   align-items: start;
   gap: 1rem;
 }
+
+:host,
+.patient-tab-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.patient-contacts.empty {
+  flex: 1;
+  grid-template-columns: 1fr;
+  place-items: center;
+  text-align: center;
+}

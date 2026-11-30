@@ -12,6 +12,7 @@ import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
@@ -36,6 +37,7 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
     DatePipe,
     ReactiveFormsModule,
     ButtonModule,
+    TableLoadErrorComponent,
     InputTextModule,
     SelectModule,
     TableModule,

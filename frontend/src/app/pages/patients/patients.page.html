@@ -1,8 +1,8 @@
-<section aria-labelledby="patients-title" class="patients-panel">
+<section aria-labelledby="patients-title" class="list-panel">
   <header class="table-heading">
     <h1 id="patients-title">Patients</h1>
   </header>
-  <div [formGroup]="filtersForm" class="patients-toolbar">
+  <div [formGroup]="filtersForm" class="list-toolbar">
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
@@ -26,21 +26,10 @@
       routerLink="/patients/new"
     />
   </div>
-  @if (isDataLoadingFailed()) {
-    <div class="page-feedback" role="alert">
-      <span>Patients could not be loaded.</span>
-      <p-button
-        (onClick)="getPatients()"
-        [disabled]="isDataLoading()"
-        [text]="true"
-        label="Retry"
-      />
-    </div>
-  }
   <div
     [attr.aria-busy]="isDataLoading()"
     aria-label="Patients table"
-    class="patients-scroll"
+    class="list-scroll"
     role="region"
     tabindex="0"
   >
@@ -51,7 +40,7 @@
       [paginator]="true"
       [rows]="30"
       [scrollable]="true"
-      [value]="tablePatients()"
+      [value]="isDataLoadingFailed() ? [] : tablePatients()" [class.table-load-failed]="isDataLoadingFailed()"
       dataKey="id"
       scrollHeight="flex"
     >
@@ -76,6 +65,10 @@
           <th pSortableColumn="createdAt" scope="col">
             Patient since
             <p-sortIcon field="createdAt" />
+          </th>
+          <th pSortableColumn="creatorName" scope="col">
+            Created by
+            <p-sortIcon field="creatorName" />
           </th>
           <th scope="col"><span class="sr-only">Actions</span></th>
         </tr>
@@ -109,6 +102,11 @@
           </td>
           <td class="date-cell">{{ patient.createdAt | date: 'MMM d, y' }}</td>
           <td>
+            <div class="identity">
+              <span class="muted">{{ patient?.creatorName ?? patient.createdBy?.email ?? "-" }}</span>
+            </div>
+          </td>
+          <td>
             <app-patient-actions-menu (action)="onAction(patient, $event)" [disabled]="isDataLoading() || saving()"
                                       [name]="patient.displayName" [status]="patient.status" />
           </td>
@@ -121,7 +119,7 @@
             @if (isDataLoading()) {
               Loading patients…
             } @else if (isDataLoadingFailed()) {
-              Patients are unavailable. Please retry.
+              <app-table-load-error [message]="'Patients could not be loaded.'" (retry)="getPatients()" />
             } @else {
               No patients found.
             }

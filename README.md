@@ -124,6 +124,10 @@ Set `FRONTEND_URL=http://127.0.0.1:4200` in the backend environment for invitati
 and password-reset links. Use `NODE_ENV=development` locally over HTTP.
 The existing mail transport writes messages to `var/mail` instead of sending email.
 
+Set `S3_PATIENT_FILES_PREFIX` to the S3 key prefix for new patient documents.
+It defaults to `patient-files`. Keep the prefix within the application's S3
+permissions. Existing documents continue to use their stored keys.
+
 To serve both apps from Nest:
 
 ```bash

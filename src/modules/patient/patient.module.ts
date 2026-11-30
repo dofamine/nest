@@ -1,3 +1,5 @@
+import { PatientFileService } from './files/patient-file.service.js';
+import { PatientFileController } from './files/patient-file.controller.js';
 import { PatientActivityService } from './activity/patient-activity.service.js';
 import { PatientActivityController } from './activity/patient-activity.controller.js';
 import { PatientCareService } from './care/patient-care.service.js';
@@ -12,12 +14,14 @@ import { S3StorageModule } from '../../core/configs/s3/s3-storage.module.js';
 @Module({
   imports: [S3StorageModule],
   controllers: [
+    PatientFileController,
     PatientContactController,
     PatientCareController,
     PatientActivityController,
     PatientController,
   ],
   providers: [
+    PatientFileService,
     PatientContactService,
     PatientCareService,
     PatientActivityService,

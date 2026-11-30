@@ -31,17 +31,6 @@
   @if (dialogVisible()) {
     <app-school-dialog [school]="dialogSchool()" (saved)="getSchools()" (closed)="dialogVisible.set(false)" />
   }
-  @if (error()) {
-    <div class="page-feedback" role="alert">
-      <p-message severity="error">{{ error() }}</p-message>
-      <p-button
-        (onClick)="getSchools()"
-        [disabled]="loading()"
-        [text]="true"
-        label="Retry"
-      />
-    </div>
-  }
   <p-table
     #directoryTable
     [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso', 'number']"
@@ -49,7 +38,7 @@
     [paginator]="true"
     [rows]="30"
     [scrollable]="true"
-    [value]="items()"
+    [value]="error() ? [] : items()" [class.table-load-failed]="error()"
     dataKey="id"
     scrollHeight="flex"
   >
@@ -111,8 +100,7 @@
           @if (loading()) {
             Loading schools…
           } @else if (error()) {
-            Schools are
-              unavailable. Please retry.
+            <app-table-load-error [message]="error()" (retry)="getSchools()" />
           } @else {
             There are no schools found
           }

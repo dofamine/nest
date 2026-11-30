@@ -36,6 +36,7 @@ model User {
   passwordResetToken PasswordResetToken?
   role               Role                @default(therapist)
   patients           Patient[]
+  uploadedFiles      PatientFile[]
 
   @@map("users")
 }
@@ -179,6 +180,34 @@ model PatientCare {
   @@map("patient_care")
 }
 
+model PatientFile {
+  id String @id @default(cuid())
+
+  objectKey        String  @unique @map("object_key")
+  objectVersionId  String? @map("object_version_id")
+  originalFileName String  @map("original_file_name")
+  contentType      String  @map("content_type")
+  sizeBytes        BigInt  @map("size_bytes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+
+  uploadedById String? @map("uploaded_by_id")
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  scheduledDeletionAt DateTime?                 @map("scheduled_deletion_at")
+  purging             Boolean                   @default(false)
+  modifications       PatientFileModification[]
+
+  @@index([scheduledDeletionAt])
+  @@index([patientId, createdAt])
+  @@index([uploadedById])
+  @@map("patient_file")
+}
+
 model Patient {
   id String @id @default(cuid())
 
@@ -192,6 +221,7 @@ model Patient {
 
   email          String?
   contacts       PatientContact[]
+  files          PatientFile[]
   activity       PatientActivity?
   care           PatientCare?
   notes          String?
@@ -225,4 +255,19 @@ enum EPatientStatus {
   active
   deactivated
   pending
+}
+
+model PatientFileModification {
+  id Int @id @default(autoincrement())
+
+  fileId    String      @map("file_id")
+  file      PatientFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  action    String
+  actorId   String?     @map("actor_id")
+  createdAt DateTime    @default(now()) @map("created_at")
+  name      String
+  versionId String?     @map("version_id")
+
+  @@index([fileId, id])
+  @@map("patient_file_modification")
 }

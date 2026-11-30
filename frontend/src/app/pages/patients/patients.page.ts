@@ -7,6 +7,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
@@ -29,6 +30,7 @@ import { EPatientStatus } from '@prisma-shared/enums';
     RouterLink,
     ReactiveFormsModule,
     ButtonModule,
+    TableLoadErrorComponent,
     InputTextModule,
     SelectModule,
     TableModule,
@@ -137,6 +139,7 @@ export class PatientsPage implements OnInit {
   private getTablePatients(): IDataRow[] {
     return this.data().map((patient) => ({
       ...patient,
+      creatorName: [patient.createdBy?.name, patient.createdBy?.surname].join(' ').trim(),
       statusSeverity: PATIENT_STATUS_SEVERITY[patient.status],
       displayName: `${patient.surname} ${patient.name}`.trim(),
     }));
@@ -154,6 +157,7 @@ interface IPatientFiltersForm {
 }
 
 interface IDataRow extends IPatientPreview {
+  creatorName: string;
   statusSeverity: (typeof PATIENT_STATUS_SEVERITY)[EPatientStatus];
   displayName: string;
 }

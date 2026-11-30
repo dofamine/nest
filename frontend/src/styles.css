@@ -499,3 +499,12 @@ app-users-page .filter-row .p-datatable-inline-filter > p-columnfilterformelemen
     min-width: 0;
     width: 100%;
 }
+
+.table-load-failed .p-datatable-table,
+.table-load-failed .empty-state {
+    height: 100%;
+}
+
+.table-load-failed .empty-state {
+    vertical-align: middle;
+}

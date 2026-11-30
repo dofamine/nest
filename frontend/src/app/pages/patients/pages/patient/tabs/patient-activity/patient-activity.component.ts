@@ -1,3 +1,4 @@
+import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -48,7 +49,7 @@ import { patientId } from '../../../../resolvers/patient-tab.resolvers';
   templateUrl: './patient-activity.component.html',
   styleUrls: ['../patient-tab.css', './patient-activity.component.css'],
 })
-export class PatientActivityComponent implements OnInit {
+export class PatientActivityComponent implements OnInit, IUnsavedChangesPage {
   // Activity form and options.
   readonly form: FormGroup<IPatientActivityForm>;
   readonly activityOptions = ACTIVITY_OPTIONS;

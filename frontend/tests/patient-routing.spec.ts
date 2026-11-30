@@ -57,6 +57,7 @@ describe('patient routing', () => {
       'personal',
       'care',
       'activity',
+      'documents',
       'contacts',
     ]);
     for (const tab of tabs) {

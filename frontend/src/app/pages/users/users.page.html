@@ -25,20 +25,12 @@
       [loading]="inviting()"
     />
   </div>
-  @if (isDataLoadingFailed()) {
-    <p-button
-      (onClick)="getUsers()"
-      [disabled]="isDataLoading()"
-      [text]="true"
-      label="Retry"
-    />
-  }
   <p-table
     #usersTable
     [globalFilterFields]="['name', 'email']"
     [loading]="isDataLoading()"
     [scrollable]="true"
-    [value]="tableUsers()"
+    [value]="isDataLoadingFailed() ? [] : tableUsers()" [class.table-load-failed]="isDataLoadingFailed()"
     dataKey="email"
     scrollHeight="flex"
   >
@@ -191,7 +183,11 @@
     <ng-template #emptymessage>
       <tr>
         <td class="empty-state" colspan="7">
-          {{ isDataLoading() ? 'Loading users…' : 'There are no users found' }}
+          @if (isDataLoadingFailed()) {
+            <app-table-load-error [message]="'Users could not be loaded.'" (retry)="getUsers()" />
+          } @else {
+            {{ isDataLoading() ? 'Loading users…' : 'There are no users found' }}
+          }
         </td>
       </tr>
     </ng-template>

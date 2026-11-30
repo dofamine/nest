@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { Table, TableModule } from 'primeng/table';
 import { ISchool } from '../../core/models/school.model';
 import { SchoolService } from '../../core/services/school.service';
@@ -19,8 +19,8 @@ import { ContactComponent } from '../../shared/components/contact/contact.compon
     ReactiveFormsModule,
     TableModule,
     ButtonModule,
+    TableLoadErrorComponent,
     InputTextModule,
-    MessageModule,
     SchoolDialogComponent,
     ContactComponent,
     SchoolActionsMenuComponent,

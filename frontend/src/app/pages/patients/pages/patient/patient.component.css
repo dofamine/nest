@@ -1,44 +1,67 @@
 :host {
-  display: block;
+    display: block;
+    height: 100%;
 }
+
 .patient-panel {
-  padding: 30px;
-  background: var(--portal-surface);
-  border: 1px solid var(--portal-border);
-  border-radius: 12px;
+    min-height: 100%;
+    padding: 30px;
+    background: var(--portal-surface);
+    border: 1px solid var(--portal-border);
+    border-radius: 12px;
 }
+
 .back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
 }
+
 header {
-  margin-bottom: 28px;
+    margin-bottom: 14px;
 }
+
 h1 {
-  margin: 8px 0;
-  overflow-wrap: anywhere;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
 }
+
 .muted {
-  color: var(--portal-muted);
+    color: var(--portal-muted);
 }
+
 p-tabs {
-  display: block;
+    display: block;
 }
-.existing-details {
-  border-top: 1px solid var(--portal-border);
-  padding-top: 24px;
-  margin-top: 32px;
-}
+
 @media (max-width: 700px) {
-  .patient-panel {
-    padding: 20px;
-  }
+    .patient-panel {
+        padding: 20px;
+    }
 }
 
 /* Keep disabled tabs hoverable so their explanation remains available. */
 p-tab[aria-disabled='true'] {
-  pointer-events: auto;
-  cursor: not-allowed;
+    pointer-events: auto;
+    cursor: not-allowed;
+}
+
+.full-height-panel {
+    height: 100%;
+}
+
+.full-height-panel,
+.full-height-panel p-tabs,
+.full-height-panel p-tabpanels,
+.full-height-panel p-tabpanel {
+    display: flex;
+    flex-direction: column;
+    min-height: min-content;
+}
+
+.full-height-panel p-tabs,
+.full-height-panel p-tabpanels,
+.full-height-panel p-tabpanel {
+    flex: 1;
 }

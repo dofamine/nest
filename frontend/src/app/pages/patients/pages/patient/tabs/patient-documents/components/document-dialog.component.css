@@ -1,0 +1,40 @@
+.document-form {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 30rem;
+}
+
+.document-form p {
+    overflow-wrap: anywhere;
+}
+
+.document-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.filename-input {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.filename-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+.queued-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+}
+
+.queued-filename {
+    flex: 1;
+    overflow-wrap: anywhere;
+}

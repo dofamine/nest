@@ -1,3 +1,4 @@
+import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -48,7 +49,7 @@ import { MAX_TREATMENT_GROUPS } from '../../../../config';
   templateUrl: './patient-care.component.html',
   styleUrls: ['../patient-tab.css', './patient-care.component.css'],
 })
-export class PatientCareComponent implements OnInit {
+export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
   // Care form and last saved care record.
   readonly form: FormGroup<IPatientCareForm>;
   private savedCare: IPatientCare | null = null;

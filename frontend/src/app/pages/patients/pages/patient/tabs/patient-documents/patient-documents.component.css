@@ -1,0 +1,52 @@
+@import '../../../../../../shared/styles/list-page.css';
+
+.list-toolbar .search-field {
+  margin-bottom: 0;
+}
+
+.search-field input {
+  display: block;
+}
+
+td {
+  white-space: nowrap;
+}
+.filename {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--p-primary-color);
+  text-decoration: underline;
+}
+.scheduled-deletion {
+  opacity: 0.7;
+}
+.secondary-line {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--portal-muted);
+}
+
+:host,
+section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: min-content;
+}
+
+.list-scroll {
+  min-height: 12rem;
+}
+
+.size-badge {
+  display: inline-block;
+  margin-inline-start: .5rem;
+  padding: .15rem .5rem;
+  border-radius: 1rem;
+  background: var(--p-content-hover-background);
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+}

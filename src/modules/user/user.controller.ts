@@ -11,6 +11,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
@@ -33,6 +34,7 @@ export class UserController {
 
   @Public()
   @HttpCode(HttpStatus.CREATED)
+  @UseGuards(ThrottlerGuard)
   @Post('register')
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
@@ -40,6 +42,7 @@ export class UserController {
 
   @Public()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   async login(
     @Body() loginUserDto: LoginUserDto,
@@ -52,6 +55,7 @@ export class UserController {
 
   @Public()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
   @Post('logout')
   async logout(@Res({ passthrough: true }) res: Response, @Req() req: Request) {
     const sessionToken = this.sessionService.getSession(req);
@@ -64,6 +68,7 @@ export class UserController {
   }
 
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
   @Post('logout-all')
   async logoutAll(
     @Res({ passthrough: true }) res: Response,
@@ -97,6 +102,7 @@ export class UserController {
 
   @Public()
   @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(ThrottlerGuard)
   @Post('forgot-password')
   async forgotPassword(@Body() payload: ForgotPasswordDto) {
     await this.userService.requestPasswordReset(payload);
@@ -108,6 +114,7 @@ export class UserController {
 
   @Public()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
   @Post('reset-password')
   async resetPassword(@Body() payload: ResetPasswordDto) {
     await this.userService.resetPassword(payload);

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -14,7 +13,7 @@ import { PatientModel } from '../../../../core/models/patient.model';
 
 @Component({
   selector: 'app-patient',
-  imports: [DatePipe, RouterOutlet, TabsModule, TooltipModule],
+  imports: [RouterOutlet, TabsModule, TooltipModule],
   templateUrl: './patient.component.html',
   styleUrl: './patient.component.css',
 })

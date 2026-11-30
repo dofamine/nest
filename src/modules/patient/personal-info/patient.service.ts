@@ -32,6 +32,7 @@ const personalInfoSelect = {
 } satisfies Prisma.PatientSelect;
 
 const previewSelect = {
+  createdBy: { select: { name: true, surname: true, email: true } },
   id: true,
   name: true,
   surname: true,

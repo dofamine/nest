@@ -1,3 +1,5 @@
+import type { IDocument } from '../../../core/models/document.model';
+import { DocumentService } from '../../../core/services/document.service';
 import { inject } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
@@ -60,3 +62,6 @@ export const careResolver: ResolveFn<IPatientCare | null> = (route) =>
 
 export const contactsResolver: ResolveFn<IPatientContact[]> = (route) =>
   resolveTab(inject(PatientContactsService).get(patientId(route)));
+
+export const documentsResolver: ResolveFn<IDocument[] | null> = (route) =>
+  inject(DocumentService).getDocuments(patientId(route)).catch(() => null);

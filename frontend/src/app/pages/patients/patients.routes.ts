@@ -5,6 +5,7 @@ import {
   activityResolver,
   careResolver,
   contactsResolver,
+  documentsResolver,
   patientId,
   personalInfoResolver,
 } from './resolvers/patient-tab.resolvers';
@@ -76,6 +77,16 @@ export const patientsRoutes: Routes = [
             (m) => m.PatientActivityComponent,
           ),
         resolve: { activity: activityResolver },
+        canDeactivate: [unsavedChangesGuard],
+        runGuardsAndResolvers: patientChanged,
+      },
+      {
+        path: 'documents',
+        loadComponent: () =>
+          import('./pages/patient/tabs/patient-documents/patient-documents.component').then(
+            (m) => m.PatientDocumentsComponent,
+          ),
+        resolve: { documents: documentsResolver },
         canDeactivate: [unsavedChangesGuard],
         runGuardsAndResolvers: patientChanged,
       },
