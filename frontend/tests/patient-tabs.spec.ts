@@ -38,6 +38,7 @@ const details = {
   livingAddress: 'B',
   email: '',
   phoneNumber: '',
+  whatsappNumber: '',
   notes: '',
 };
 
@@ -103,11 +104,13 @@ describe('patient tab forms and API calls', () => {
     await component.save();
     expect(http.post).not.toHaveBeenCalled();
 
-    http.post.mockReturnValue(of({ ...details, id: patientId }));
-    component.form.patchValue(details);
+    const phoneNumber = '39-3331234567';
+    const payload = { ...details, phoneNumber, whatsappNumber: phoneNumber };
+    http.post.mockReturnValue(of({ ...payload, id: patientId }));
+    component.form.patchValue({ ...details, phoneNumber });
     await component.save();
 
-    expect(http.post).toHaveBeenCalledExactlyOnceWith('/api/patients', details);
+    expect(http.post).toHaveBeenCalledExactlyOnceWith('/api/patients', payload);
     expect(router.createUrlTree).toHaveBeenCalledWith([
       '/patients',
       patientId,
@@ -118,17 +121,22 @@ describe('patient tab forms and API calls', () => {
   });
 
   it('saves existing personal info and refreshes route data for the header', async () => {
+    const existing = {
+      ...details,
+      phoneNumber: '39-3331234567',
+      whatsappNumber: '39-3337654321',
+    };
     const { component, router } = personal(
       patientId,
-      new PatientModel(details),
+      new PatientModel(existing),
     );
-    http.patch.mockReturnValue(of({ ...details, name: 'Janet' }));
+    http.patch.mockReturnValue(of({ ...existing, name: 'Janet' }));
     component.form.controls.name.setValue('Janet');
     component.form.controls.name.markAsDirty();
     await component.save();
 
     expect(http.patch).toHaveBeenCalledExactlyOnceWith(patientUrl, {
-      ...details,
+      ...existing,
       name: 'Janet',
     });
     expect(http.post).not.toHaveBeenCalled();

@@ -78,7 +78,11 @@ export class PatientPersonalComponent implements OnInit, IUnsavedChangesPage {
 
   async save(): Promise<void> {
     const { id, isNew } = this.routeDetails;
-    const payload = this.form.getRawValue();
+    const values = this.form.getRawValue();
+    const payload = {
+      ...values,
+      whatsappNumber: values.whatsappNumber || values.phoneNumber,
+    };
     const result = await this.patientForm.save(
       this.form,
       () =>
@@ -131,6 +135,7 @@ export class PatientPersonalComponent implements OnInit, IUnsavedChangesPage {
       livingAddress: createRequiredTextControl(500),
       birthPlace: createRequiredTextControl(150),
       phoneNumber: ['', Validators.maxLength(50)],
+      whatsappNumber: ['', Validators.maxLength(50)],
       notes: ['', Validators.maxLength(5000)],
     });
   }
@@ -146,5 +151,6 @@ interface IPatientPersonalForm {
   livingAddress: FormControl<string>;
   birthPlace: FormControl<string>;
   phoneNumber: FormControl<string>;
+  whatsappNumber: FormControl<string>;
   notes: FormControl<string>;
 }

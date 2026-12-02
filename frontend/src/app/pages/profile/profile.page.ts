@@ -81,10 +81,11 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     this.form.disable({ emitEvent: false });
 
     try {
-      const updated = await this.users.updateProfile(
-        profile.id,
-        this.form.getRawValue(),
-      );
+      const values = this.form.getRawValue();
+      const updated = await this.users.updateProfile(profile.id, {
+        ...values,
+        whatsappNumber: values.whatsappNumber || values.phoneNumber,
+      });
       this.setProfile(updated);
       this.notifications.success('Profile data has been saved!');
     } catch (error) {

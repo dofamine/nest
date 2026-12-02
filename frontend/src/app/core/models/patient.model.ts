@@ -22,6 +22,7 @@ export interface ICreatePatientPayload {
   livingAddress: string;
   birthPlace: string;
   phoneNumber: string | null;
+  whatsappNumber: string | null;
   notes: string | null;
 }
 
@@ -90,6 +91,7 @@ export class PatientModel implements IPatient {
   livingAddress: string;
   birthPlace: string;
   phoneNumber: string;
+  whatsappNumber: string;
   notes: string;
   createdAt: string;
   createdBy: IPatient['createdBy'];
@@ -106,6 +108,7 @@ export class PatientModel implements IPatient {
     this.livingAddress = props.livingAddress?.trim() ?? '';
     this.birthPlace = props.birthPlace?.trim() ?? '';
     this.phoneNumber = props.phoneNumber?.trim() ?? '';
+    this.whatsappNumber = props.whatsappNumber?.trim() ?? '';
     this.notes = props.notes?.trim() ?? '';
     this.createdAt = props.createdAt ?? '';
     this.createdBy = props.createdBy;

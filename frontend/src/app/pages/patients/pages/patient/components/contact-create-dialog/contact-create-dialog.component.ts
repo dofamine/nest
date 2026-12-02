@@ -56,7 +56,7 @@ export class ContactCreateDialogComponent {
     const values = this.form.getRawValue();
     this.submitted.emit({
       ...values,
-      whatsappNumber: values.whatsappNumber.trim() || null,
+      whatsappNumber: values.whatsappNumber.trim() || values.phoneNumber,
       fiscalCode: values.fiscalCode.trim() || null,
       notes: values.notes.trim() || null,
     });
