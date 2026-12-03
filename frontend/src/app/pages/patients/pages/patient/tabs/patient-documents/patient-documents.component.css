@@ -40,13 +40,3 @@ section {
 .list-scroll {
   min-height: 12rem;
 }
-
-.size-badge {
-  display: inline-block;
-  margin-inline-start: .5rem;
-  padding: .15rem .5rem;
-  border-radius: 1rem;
-  background: var(--p-content-hover-background);
-  color: var(--portal-muted);
-  font-variant-numeric: tabular-nums;
-}

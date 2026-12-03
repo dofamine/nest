@@ -1,0 +1,149 @@
+<section aria-labelledby="template-documents-title" class="list-panel">
+  <header class="table-heading">
+    <h1 id="template-documents-title">Template Documents</h1>
+  </header>
+
+  <div class="list-toolbar">
+    <label class="search-field">
+      <i aria-hidden="true" class="pi pi-search"></i>
+      <input
+        (input)="table.filterGlobal(search.value.trim(), 'contains')"
+        [formControl]="search"
+        aria-label="Search by filename or display name"
+        placeholder="Search by filename or display name"
+        pInputText
+        type="search"
+      />
+    </label>
+    <p-button
+      (onClick)="search.reset(); table.clear()"
+      [outlined]="true" icon="pi pi-filter-slash" label="Clear filters"
+    />
+    @if (canManageTemplateDocuments()) {
+      <p-button
+        (onClick)="uploadDialogVisible.set(true)"
+        [disabled]="uploadingTemplateDocument()"
+        icon="pi pi-upload" label="Upload template"
+      />
+    }
+  </div>
+
+  <div class="list-scroll">
+    <p-table
+      #table
+      [class.table-load-failed]="templateDocumentsLoadFailed()"
+      [globalFilterFields]="['originalFileName', 'displayName']"
+      [loading]="loadingTemplateDocuments()"
+      [scrollable]="true"
+      [value]="templateDocumentRows()"
+      dataKey="id"
+      scrollHeight="flex"
+    >
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="originalFileName" scope="col">
+            Filename <p-sortIcon field="originalFileName" />
+          </th>
+          <th pSortableColumn="displayName" scope="col">
+            Display name <p-sortIcon field="displayName" />
+          </th>
+          <th pSortableColumn="uploader" scope="col">
+            Uploaded by <p-sortIcon field="uploader" />
+          </th>
+          <th pSortableColumn="createdAt" scope="col">
+            Uploaded at <p-sortIcon field="createdAt" />
+          </th>
+          <th scope="col">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-document>
+        <tr>
+          <td class="document-name">
+            {{ document.originalFileName }}
+            <small class="size-badge">{{ document.sizeBytes | documentSize }}</small>
+          </td>
+          <td class="document-name">{{ document.displayName || '—' }}</td>
+          <td>{{ document.uploader || '—' }}</td>
+          <td class="document-detail">{{ document.createdAt | date: 'medium' }}</td>
+          <td>
+            <div class="document-actions">
+              <a
+                [attr.aria-label]="'Download ' + document.originalFileName"
+                [href]="document.downloadUrl"
+                [text]="true"
+                download pButton title="Download"
+              >
+                <i aria-hidden="true" class="pi pi-download"></i>
+              </a>
+              @if (canManageTemplateDocuments()) {
+                <p-button
+                  (onClick)="selectedTemplateDocument.set(document)"
+                  [disabled]="deletingTemplateDocument()"
+                  [ariaLabel]="'Delete ' + document.originalFileName"
+                  [text]="true"
+                  icon="pi pi-trash" severity="danger" title="Delete"
+                />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td class="empty-state" colspan="5">
+            @if (templateDocumentsLoadFailed()) {
+              <app-table-load-error
+                (retry)="loadTemplateDocuments()"
+                message="Template documents could not be loaded."
+              />
+            } @else if (loadingTemplateDocuments()) {
+              Loading template documents…
+            } @else {
+              No template documents found.
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</section>
+
+@if (uploadDialogVisible()) {
+  <app-template-document-upload
+    (dismissed)="uploadDialogVisible.set(false)"
+    (submitted)="uploadTemplateDocument($event)"
+    [uploadingTemplateDocument]="uploadingTemplateDocument()"
+  />
+}
+@if (selectedTemplateDocument(); as document) {
+  <p-dialog
+    (visibleChange)="selectedTemplateDocument.set(null)"
+    [closable]="!deletingTemplateDocument()"
+    [closeOnEscape]="!deletingTemplateDocument()"
+    [modal]="true"
+    [style]="{ width: '28rem', maxWidth: '95vw' }"
+    [visible]="true"
+    header="Delete template"
+  >
+    <p class="document-name">
+      Permanently delete <strong>{{ document.originalFileName }}</strong
+      >?
+    </p>
+    <ng-template #footer>
+      <p-button
+        (onClick)="selectedTemplateDocument.set(null)"
+        [disabled]="deletingTemplateDocument()"
+        [text]="true"
+        label="Cancel"
+      />
+      <p-button
+        (onClick)="deleteTemplateDocument()"
+        [loading]="deletingTemplateDocument()"
+        label="Delete template"
+        severity="danger"
+      />
+    </ng-template>
+  </p-dialog>
+}

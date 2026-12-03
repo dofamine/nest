@@ -37,6 +37,13 @@ import { UserService } from '../../../core/services/user.service';
       >
         <i class="pi pi-building" aria-hidden="true"></i> Schools
       </a>
+      <a
+        routerLink="/template-documents"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <i class="pi pi-file-word" aria-hidden="true"></i> Template Documents
+      </a>
     </nav>
   `,
 })

@@ -17,7 +17,7 @@ import type {
   PatientFileModification,
   Prisma,
 } from '../../../generated/prisma/client.js';
-import type { IUploadedDocument } from './document-upload.interceptor.js';
+import type { IUploadedDocument } from '../../../shared/documents/document-upload.interceptor.js';
 
 export type PatientFileMetadata = Omit<
   PatientFile,

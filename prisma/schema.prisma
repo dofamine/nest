@@ -37,6 +37,7 @@ model User {
   role               Role                @default(therapist)
   patients           Patient[]
   uploadedFiles      PatientFile[]
+  uploadedTemplates  TemplateDocument[]
   clinicalNotes      PatientNote[]
 
   @@map("users")
@@ -209,6 +210,20 @@ model PatientFile {
   @@index([patientId, createdAt])
   @@index([uploadedById])
   @@map("patient_file")
+}
+
+model TemplateDocument {
+  id               String   @id @default(uuid()) @db.Uuid
+  originalFileName String   @map("original_file_name")
+  displayName      String?  @map("display_name")
+  contentType      String   @map("content_type")
+  sizeBytes        Int      @map("size_bytes")
+  createdAt        DateTime @default(now()) @map("created_at")
+  uploadedById     String?  @map("uploaded_by_id")
+  uploadedBy       User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([uploadedById])
+  @@map("template_document")
 }
 
 model Patient {

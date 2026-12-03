@@ -53,6 +53,13 @@ export const privateRoutes: Routes = [
             (m) => m.patientsRoutes,
           ),
       },
+      {
+        path: 'template-documents',
+        loadChildren: () =>
+          import('../pages/template-documents/template-documents.routes').then(
+            (m) => m.templateDocumentsRoutes,
+          ),
+      },
     ],
   },
 ];

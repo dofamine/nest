@@ -1,7 +1,7 @@
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { DatePipe } from '@angular/common';
 import { Component, computed, OnInit, signal } from '@angular/core';
-import { DocumentSizePipe } from './document-size.pipe';
+import { DocumentSizePipe } from '../../../../../../shared/pipes/document-size.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { MenuItem } from 'primeng/api';

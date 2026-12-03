@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -12,16 +11,15 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { unlink } from 'node:fs/promises';
 import { SessionUser } from '../../../core/decorators/session-user.decorator.js';
 import type { TSessionUser } from '../../../shared/types/session-user.js';
 import { PatientFileService } from './patient-file.service.js';
 import {
   displayName,
-  documentType,
   DocumentUploadInterceptor,
+  withValidatedDocumentUpload,
   type IUploadedDocument,
-} from './document-upload.interceptor.js';
+} from '../../../shared/documents/document-upload.interceptor.js';
 
 @Controller('patients/:patientId/files')
 export class PatientFileController {
@@ -58,7 +56,7 @@ export class PatientFileController {
     @SessionUser() user: TSessionUser,
     @UploadedFile() file?: IUploadedDocument,
   ) {
-    return this.withValidatedUpload(file, (document, name, contentType) =>
+    return withValidatedDocumentUpload(file, (document, name, contentType) =>
       this.fileService.upload(patient, user.id, document, name, contentType),
     );
   }
@@ -71,7 +69,7 @@ export class PatientFileController {
     @SessionUser() user: TSessionUser,
     @UploadedFile() file?: IUploadedDocument,
   ) {
-    return this.withValidatedUpload(file, (document, name, contentType) =>
+    return withValidatedDocumentUpload(file, (document, name, contentType) =>
       this.fileService.replace(
         patient,
         id,
@@ -109,26 +107,5 @@ export class PatientFileController {
     @SessionUser() user: TSessionUser,
   ) {
     return this.fileService.restore(patient, id, user.id);
-  }
-
-  private async withValidatedUpload(
-    file: IUploadedDocument | undefined,
-    save: (
-      document: IUploadedDocument,
-      name: string,
-      contentType: string,
-    ) => ReturnType<PatientFileService['upload']>,
-  ) {
-    if (!file)
-      throw new BadRequestException(
-        'Expected a multipart file field named file',
-      );
-    try {
-      const name = displayName(file.originalname);
-      const type = await documentType(file);
-      return await save(file, name, type);
-    } finally {
-      await unlink(file.path);
-    }
   }
 }

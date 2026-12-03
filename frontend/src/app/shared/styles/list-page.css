@@ -80,6 +80,17 @@ td {
   padding: 65px 20px;
 }
 
+.size-badge {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--p-content-hover-background);
+  color: var(--portal-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @media (max-width: 1000px) {
   .list-panel {
     padding: 20px;

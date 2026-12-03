@@ -1,0 +1,131 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, type OnInit, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
+import { EUserRole } from '../../core/models/user.model';
+import { NotificationService } from '../../core/services/notification.service';
+import { UserService } from '../../core/services/user.service';
+import { errorMessage } from '../../core/utils/error-message';
+import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
+import { DocumentSizePipe } from '../../shared/pipes/document-size.pipe';
+import { TemplateDocumentUploadComponent } from './components/template-document-upload.component';
+import type {
+  ITemplateDocument,
+  ITemplateDocumentUpload,
+} from './template-document.model';
+import { TemplateDocumentService } from './template-document.service';
+
+@Component({
+  imports: [
+    ButtonModule,
+    DatePipe,
+    DialogModule,
+    DocumentSizePipe,
+    InputTextModule,
+    ReactiveFormsModule,
+    TableLoadErrorComponent,
+    TableModule,
+    TemplateDocumentUploadComponent,
+  ],
+  providers: [TemplateDocumentService],
+  templateUrl: './template-documents.page.html',
+  styleUrl: './template-documents.page.css',
+})
+export class TemplateDocumentsPage implements OnInit {
+  // Document records and table presentation.
+  private readonly templateDocuments = signal<ITemplateDocument[]>([]);
+  readonly loadingTemplateDocuments = signal(true);
+  readonly templateDocumentsLoadFailed = signal(false);
+  readonly search = new FormControl('', { nonNullable: true });
+  readonly templateDocumentRows = computed(() =>
+    this.templateDocuments().map((document) => ({
+      ...document,
+      downloadUrl: this.templateDocumentService.getTemplateDocumentDownloadUrl(
+        document.id,
+      ),
+      uploader: document.uploadedBy
+        ? [document.uploadedBy.name, document.uploadedBy.surname]
+            .join(' ')
+            .trim() || document.uploadedBy.email
+        : null,
+    })),
+  );
+
+  // Administrative actions and dialogs.
+  readonly canManageTemplateDocuments = computed(
+    () => this.userService.currentUser()?.role === EUserRole.admin,
+  );
+  readonly uploadDialogVisible = signal(false);
+  readonly selectedTemplateDocument = signal<ITemplateDocument | null>(null);
+  readonly uploadingTemplateDocument = signal(false);
+  readonly deletingTemplateDocument = signal(false);
+
+  constructor(
+    private readonly templateDocumentService: TemplateDocumentService,
+    private readonly userService: UserService,
+    private readonly notificationService: NotificationService,
+  ) {}
+
+  ngOnInit(): void {
+    void this.loadTemplateDocuments();
+  }
+
+  async loadTemplateDocuments(): Promise<void> {
+    this.loadingTemplateDocuments.set(true);
+    this.templateDocumentsLoadFailed.set(false);
+
+    try {
+      this.templateDocuments.set(
+        await this.templateDocumentService.getTemplateDocuments(),
+      );
+    } catch {
+      this.templateDocuments.set([]);
+      this.templateDocumentsLoadFailed.set(true);
+    } finally {
+      this.loadingTemplateDocuments.set(false);
+    }
+  }
+
+  async uploadTemplateDocument(upload: ITemplateDocumentUpload): Promise<void> {
+    if (!this.canManageTemplateDocuments() || this.uploadingTemplateDocument())
+      return;
+
+    this.uploadingTemplateDocument.set(true);
+    try {
+      await this.templateDocumentService.uploadTemplateDocument(upload);
+      this.uploadDialogVisible.set(false);
+      this.notificationService.success('Template document uploaded.');
+      await this.loadTemplateDocuments();
+    } catch (error) {
+      this.notificationService.error(errorMessage(error));
+    } finally {
+      this.uploadingTemplateDocument.set(false);
+    }
+  }
+
+  async deleteTemplateDocument(): Promise<void> {
+    const document = this.selectedTemplateDocument();
+    if (
+      !document ||
+      !this.canManageTemplateDocuments() ||
+      this.deletingTemplateDocument()
+    ) {
+      return;
+    }
+
+    this.deletingTemplateDocument.set(true);
+    try {
+      await this.templateDocumentService.deleteTemplateDocument(document.id);
+      this.selectedTemplateDocument.set(null);
+      this.notificationService.success('Template document deleted.');
+      await this.loadTemplateDocuments();
+    } catch (error) {
+      this.notificationService.error(errorMessage(error));
+    } finally {
+      this.deletingTemplateDocument.set(false);
+    }
+  }
+}

@@ -39,6 +39,8 @@ describe('embedded frontend routing', () => {
     '/login',
     '/profile',
     '/users',
+    '/template-documents',
+    '/template-documents/',
     '/patients',
     '/patients/new',
     '/patients/personal-id/personal',

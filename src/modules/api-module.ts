@@ -4,8 +4,15 @@ import { UserModule } from './user/user.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { PatientModule } from './patient/patient.module.js';
 import { SchoolModule } from './school/school.module.js';
+import { TemplateDocumentModule } from './template-document/template-document.module.js';
 
-const apiModules = [UserModule, AdminModule, PatientModule, SchoolModule];
+const apiModules = [
+  UserModule,
+  AdminModule,
+  PatientModule,
+  SchoolModule,
+  TemplateDocumentModule,
+];
 
 @Module({
   imports: [
