@@ -2,9 +2,6 @@ import { DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
-  effect,
-  EffectCleanupRegisterFn,
-  ElementRef,
   OnInit,
   signal,
   viewChild,
@@ -30,6 +27,7 @@ import { UnsavedChangesDirective } from '../../../../../../shared/directives/uns
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { PatientNoteDialogComponent } from './components/patient-note-dialog.component';
 import { TNoteDialog } from './patient-diary.model';
+import { VirtualScrollDirective } from './virtual-scroll.directive';
 
 @Component({
   selector: 'app-patient-diary',
@@ -40,6 +38,7 @@ import { TNoteDialog } from './patient-diary.model';
     PanelModule,
     PatientNoteDialogComponent,
     UnsavedChangesDirective,
+    VirtualScrollDirective,
   ],
   templateUrl: './patient-diary.component.html',
   styleUrls: ['../patient-tab.css', './patient-diary.component.css'],
@@ -49,8 +48,6 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   readonly notes = signal<IPatientNote[]>([]);
   readonly nextCursor = signal<IPatientNoteCursor | null>(null);
   readonly expandedNoteIds = signal<ReadonlySet<string>>(new Set());
-  readonly loadMoreButton =
-    viewChild<ElementRef<HTMLElement>>('loadMoreButton');
   readonly loadingNotes = signal(false);
   readonly notesLoadFailed = signal(false);
   private notesRequestId = 0;
@@ -69,9 +66,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     private readonly notifications: NotificationService,
     private readonly unsavedChanges: UnsavedChangesService,
     private readonly destroyRef: DestroyRef,
-  ) {
-    effect((onCleanup) => this.observeLoadMoreButton(onCleanup));
-  }
+  ) {}
 
   ngOnInit(): void {
     this.route.data
@@ -118,10 +113,14 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     this.expandedNoteIds.set(new Set());
   }
 
-  async loadMoreNotes(): Promise<void> {
+  async loadMoreNotes(retry = false): Promise<void> {
     if (this.loadingNotes() || this.savingNote()) return;
+
+    const failed = this.notesLoadFailed();
+    if (failed && !retry) return;
+
     const cursor = this.nextCursor();
-    if (cursor || this.notesLoadFailed()) await this.loadNotes(cursor);
+    if (cursor || failed) await this.loadNotes(cursor);
   }
 
   async saveNote(payload: ISavePatientNote): Promise<void> {
@@ -151,18 +150,6 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       () => this.patientNoteService.deleteNote(id, dialog.note.id),
       'Note deleted.',
     );
-  }
-
-  private observeLoadMoreButton(onCleanup: EffectCleanupRegisterFn): void {
-    const button = this.loadMoreButton()?.nativeElement;
-    if (!button || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting))
-        void this.loadMoreNotes();
-    });
-    observer.observe(button);
-    onCleanup(() => observer.disconnect());
   }
 
   private setInitialNotes(page: IPatientNotePage | null): void {

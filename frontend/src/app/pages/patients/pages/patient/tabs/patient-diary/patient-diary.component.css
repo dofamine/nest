@@ -15,9 +15,18 @@
   margin: 1rem 0 0;
 }
 
-.diary-notes {
-  display: grid;
-  gap: 0.75rem;
+.diary-viewport {
+  max-height: min(65dvh, 42rem);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.diary-note {
+  padding-bottom: 0.75rem;
+}
+
+.diary-spacer {
+  overflow-anchor: none;
 }
 
 .note-heading {
