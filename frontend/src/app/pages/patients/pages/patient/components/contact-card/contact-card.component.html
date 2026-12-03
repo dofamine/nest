@@ -43,6 +43,14 @@
       <dd>{{ contact().profession }}</dd>
     </div>
     <div>
+      <dt>Place of residence</dt>
+      <dd>{{ contact().residentPlace || '—' }}</dd>
+    </div>
+    <div>
+      <dt>Living address</dt>
+      <dd>{{ contact().livingAddress || '—' }}</dd>
+    </div>
+    <div>
       <dt>Email</dt>
       <dd>
         @if (contact().email; as email) {

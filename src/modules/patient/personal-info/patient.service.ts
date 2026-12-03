@@ -10,6 +10,7 @@ const personalInfoSelect = {
   surname: true,
   birthday: true,
   birthPlace: true,
+  residentPlace: true,
   residentAddress: true,
   livingAddress: true,
   fiscalCode: true,

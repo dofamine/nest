@@ -14,6 +14,7 @@ describe('PatientController', () => {
       surname: 'Patient',
       birthday: '2000-01-01',
       birthPlace: 'Rome',
+      residentPlace: 'Rome',
       residentAddress: 'A',
       livingAddress: 'B',
       fiscalCode: 'ABC',

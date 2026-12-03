@@ -9,6 +9,7 @@ describe('PatientService', () => {
       surname: 'Patient',
       birthPlace: 'Rome',
       birthday: '2000-01-01',
+      residentPlace: 'Milan',
       residentAddress: 'A',
       livingAddress: 'B',
       fiscalCode: 'ABC',
@@ -29,17 +30,18 @@ describe('PatientService', () => {
     const patient = { findUniqueOrThrow: vi.fn(), update: vi.fn() };
     const service = new PatientService({ patient } as unknown as PrismaService);
     await service.getPatientPersonalInfo('p');
-    await service.updatePatient('p', { notes: null });
+    await service.updatePatient('p', { residentPlace: 'Rome' });
     const select = patient.findUniqueOrThrow.mock.calls[0][0].select;
     expect(select).toMatchObject({
       name: true,
       surname: true,
       fiscalCode: true,
+      residentPlace: true,
     });
     expect(select).not.toHaveProperty('contacts');
     expect(patient.update).toHaveBeenCalledWith({
       where: { id: 'p' },
-      data: { notes: null, birthday: undefined },
+      data: { residentPlace: 'Rome', birthday: undefined },
       select,
     });
   });

@@ -11,6 +11,8 @@ describe('PatientContactService', () => {
       fiscalCode: '',
       birthday: '1980-01-01',
       birthPlace: 'Rome',
+      residentPlace: 'Milan',
+      livingAddress: 'Via Roma 1',
       phoneNumber: '12345678',
       profession: 'teacher',
       relation: 'parent',
@@ -46,10 +48,13 @@ describe('PatientContactService', () => {
     const where = { id: 'c', patientId: 'p' };
     await service.get('p', 'c');
     expect(patientContact.findUniqueOrThrow).toHaveBeenCalledWith({ where });
-    await service.update('p', 'c', { notes: 'new' });
+    await service.update('p', 'c', {
+      residentPlace: 'Rome',
+      livingAddress: 'Via Roma 2',
+    });
     expect(patientContact.update.mock.calls[0][0]).toMatchObject({
       where,
-      data: { notes: 'new' },
+      data: { residentPlace: 'Rome', livingAddress: 'Via Roma 2' },
     });
     await expect(service.remove('p', 'c')).resolves.toEqual([]);
     expect(patient.update.mock.calls[0][0]).toMatchObject({

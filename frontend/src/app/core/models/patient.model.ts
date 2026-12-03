@@ -18,6 +18,7 @@ export interface ICreatePatientPayload {
   fiscalCode: string;
   birthday: string | null;
   email: string | null;
+  residentPlace: string;
   residentAddress: string;
   livingAddress: string;
   birthPlace: string;
@@ -73,8 +74,9 @@ export class PatientPreviewModel implements IPatientPreview {
   }
 }
 
-export interface IPatient extends ICreatePatientPayload {
+export interface IPatient extends Omit<ICreatePatientPayload, 'residentPlace'> {
   id?: string;
+  residentPlace: string | null;
   status: EPatientStatus;
   createdAt: string;
   createdBy?: { id: string; name: string; surname: string; email: string };
@@ -87,6 +89,7 @@ export class PatientModel implements IPatient {
   fiscalCode: string;
   birthday: string;
   email: string;
+  residentPlace: string;
   residentAddress: string;
   livingAddress: string;
   birthPlace: string;
@@ -104,6 +107,7 @@ export class PatientModel implements IPatient {
     this.fiscalCode = props.fiscalCode?.trim() ?? '';
     this.birthday = props.birthday?.slice(0, 10) ?? '';
     this.email = props.email?.trim() ?? '';
+    this.residentPlace = props.residentPlace?.trim() ?? '';
     this.residentAddress = props.residentAddress?.trim() ?? '';
     this.livingAddress = props.livingAddress?.trim() ?? '';
     this.birthPlace = props.birthPlace?.trim() ?? '';

@@ -130,6 +130,26 @@
           <small class="field-error" id="contact-relation-error" role="alert">{{ relationError }}</small>
         }
       </div>
+      <div class="field">
+        @let residentPlaceError = (controls.residentPlace.dirty || controls.residentPlace.touched)
+          ? (controls.residentPlace.errors | controlError) : '';
+        <label for="contact-resident-place">Place of residence *</label>
+        <input id="contact-resident-place" pInputText formControlName="residentPlace"
+               [invalid]="!!residentPlaceError" required />
+        @if (residentPlaceError) {
+          <small class="field-error" role="alert">{{ residentPlaceError }}</small>
+        }
+      </div>
+      <div class="field">
+        @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
+          ? (controls.livingAddress.errors | controlError) : '';
+        <label for="contact-living-address">Living address *</label>
+        <input id="contact-living-address" pInputText formControlName="livingAddress"
+               [invalid]="!!livingAddressError" required />
+        @if (livingAddressError) {
+          <small class="field-error" role="alert">{{ livingAddressError }}</small>
+        }
+      </div>
       <h3>Optional information</h3>
       <div class="field">
         @let whatsupNumberError = (controls.whatsappNumber.dirty || controls.whatsappNumber.touched)

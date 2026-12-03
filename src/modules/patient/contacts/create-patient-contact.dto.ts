@@ -60,6 +60,18 @@ export class CreatePatientContactDto {
   @Matches(/^\+?\d[\d\s()-]{5,29}$/)
   whatsappNumber?: string | null;
 
+  @Transform(trim)
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(500)
+  residentPlace: string;
+
+  @Transform(trim)
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(500)
+  livingAddress: string;
+
   @IsOptional()
   @Transform(trim)
   @IsString()

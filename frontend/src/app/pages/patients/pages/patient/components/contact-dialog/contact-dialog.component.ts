@@ -60,6 +60,8 @@ export class ContactDialogComponent implements OnInit {
     this.form.reset({
       ...contact,
       birthday: contact.birthday.slice(0, 10),
+      residentPlace: contact.residentPlace ?? '',
+      livingAddress: contact.livingAddress ?? '',
       whatsappNumber: contact.whatsappNumber ?? '',
       fiscalCode: contact.fiscalCode ?? '',
       notes: contact.notes ?? '',
@@ -73,6 +75,8 @@ export class ContactDialogComponent implements OnInit {
     const values = this.form.getRawValue();
     this.submitted.emit({
       ...values,
+      residentPlace: values.residentPlace.trim(),
+      livingAddress: values.livingAddress.trim(),
       whatsappNumber:
         values.whatsappNumber.trim() ||
         (this.contact() ? null : values.phoneNumber),
@@ -103,6 +107,8 @@ export class ContactDialogComponent implements OnInit {
         [Validators.required, Validators.email, Validators.maxLength(254)],
       ],
       relation: createRequiredTextControl(150),
+      residentPlace: createRequiredTextControl(500),
+      livingAddress: createRequiredTextControl(500),
       whatsappNumber: ['', phone],
       fiscalCode: ['', Validators.maxLength(32)],
       notes: ['', Validators.maxLength(5000)],

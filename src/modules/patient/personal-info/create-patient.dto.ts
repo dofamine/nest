@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsEmail,
   IsOptional,
@@ -22,6 +23,14 @@ export class CreatePatientDto {
 
   @IsDateWithinPastYears(DATE_LIMITS.birthday)
   birthday: string;
+
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MaxLength(500)
+  @Matches(/\S/, { message: 'residentPlace must not be blank' })
+  residentPlace: string;
 
   @IsString()
   @MaxLength(500)

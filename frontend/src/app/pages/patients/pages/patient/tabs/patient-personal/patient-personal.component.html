@@ -37,12 +37,20 @@
       }
     </div>
     <div class="patient-field">
+      @let residentPlaceError = (controls.residentPlace.dirty || controls.residentPlace.touched)
+        ? (controls.residentPlace.errors | controlError) : '';
+      <label for="patient-resident-place">Place of residence *</label>
+      <input id="patient-resident-place" pInputText formControlName="residentPlace"
+             [invalid]="!!residentPlaceError" required />
+      @if (residentPlaceError) {
+        <small class="field-error" role="alert">{{ residentPlaceError }}</small>
+      }
+    </div>
+    <div class="patient-field">
       @let residentAddressError = (controls.residentAddress.dirty || controls.residentAddress.touched)
         ? (controls.residentAddress.errors | controlError) : '';
       <label for="patient-residentAddress">Resident address *</label>
-      <input [invalid]="!!residentAddressError" formControlName="residentAddress"
-             id="patient-residentAddress" pInputText
-             type="text" />
+      <input id="patient-residentAddress" pInputText formControlName="residentAddress" [invalid]="!!residentAddressError" />
       @if (residentAddressError) {
         <small class="field-error" id="patient-error-residentAddress" role="alert">{{ residentAddressError }}</small>
       }
@@ -51,9 +59,7 @@
       @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
         ? (controls.livingAddress.errors | controlError) : '';
       <label for="patient-livingAddress">Living address *</label>
-      <input [invalid]="!!livingAddressError" formControlName="livingAddress"
-             id="patient-livingAddress" pInputText
-             type="text" />
+      <input id="patient-livingAddress" pInputText formControlName="livingAddress" [invalid]="!!livingAddressError" />
       @if (livingAddressError) {
         <small class="field-error" id="patient-error-livingAddress" role="alert">{{ livingAddressError }}</small>
       }
@@ -76,9 +82,7 @@
       @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
         ? (controls.birthPlace.errors | controlError) : '';
       <label for="patient-birthPlace">Birth place *</label>
-      <input [invalid]="!!birthPlaceError" formControlName="birthPlace"
-             id="patient-birthPlace" pInputText
-             type="text" />
+      <input id="patient-birthPlace" pInputText formControlName="birthPlace" [invalid]="!!birthPlaceError" />
       @if (birthPlaceError) {
         <small class="field-error" id="patient-error-birthPlace" role="alert">{{ birthPlaceError }}</small>
       }

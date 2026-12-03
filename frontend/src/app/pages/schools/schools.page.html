@@ -29,16 +29,16 @@
     />
   </div>
   @if (dialogVisible()) {
-    <app-school-dialog [school]="dialogSchool()" (saved)="getSchools()" (closed)="dialogVisible.set(false)" />
+    <app-school-dialog (closed)="dialogVisible.set(false)" (saved)="getSchools()" [school]="dialogSchool()" />
   }
   <p-table
     #directoryTable
+    [class.table-load-failed]="error()"
     [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso', 'number']"
     [loading]="loading()"
     [paginator]="true"
-    [rows]="30"
-    [scrollable]="true"
-    [value]="error() ? [] : items()" [class.table-load-failed]="error()"
+    [rows]="15"
+    [scrollable]="true" [value]="error() ? [] : items()"
     dataKey="id"
     scrollHeight="flex"
   >
@@ -72,8 +72,9 @@
             >{{ school.name.slice(0, 2).toUpperCase() }}</span
             >
             <div class="identity">
-              <button type="button" class="school-name identity-name" (click)="openSchoolDialog(school)"
-                [disabled]="loading() || removing()">{{ school.name }}</button>
+              <button (click)="openSchoolDialog(school)" [disabled]="loading() || removing()" class="school-name identity-name"
+                      type="button">{{ school.name }}
+              </button>
               @if (school.email) {
                 <span class="identity-email">{{ school.email }}</span>
               }
@@ -89,8 +90,8 @@
           {{ (school.createdAt | date: 'MMM d, y') || '—' }}
         </td>
         <td>
-          <app-school-actions-menu [name]="school.name" [disabled]="removing() || loading()"
-            (removeSchool)="removeSchool(school.id)" />
+          <app-school-actions-menu (removeSchool)="removeSchool(school.id)" [disabled]="removing() || loading()"
+                                   [name]="school.name" />
         </td>
       </tr>
     </ng-template>
@@ -100,7 +101,7 @@
           @if (loading()) {
             Loading schools…
           } @else if (error()) {
-            <app-table-load-error [message]="error()" (retry)="getSchools()" />
+            <app-table-load-error (retry)="getSchools()" [message]="error()" />
           } @else {
             There are no schools found
           }

@@ -35,6 +35,7 @@ const details = {
   birthday: '2000-01-01',
   birthPlace: 'Rome',
   fiscalCode: 'ABC123',
+  residentPlace: 'Rome',
   residentAddress: 'A',
   livingAddress: 'B',
   email: '',
@@ -131,14 +132,20 @@ describe('patient tab forms and API calls', () => {
       patientId,
       new PatientModel(existing),
     );
-    http.patch.mockReturnValue(of({ ...existing, name: 'Janet' }));
-    component.form.controls.name.setValue('Janet');
-    component.form.controls.name.markAsDirty();
+    const residentPlace = component.form.controls.residentPlace;
+    expect(residentPlace.value).toBe('Rome');
+    residentPlace.setValue('   ');
+    residentPlace.markAsDirty();
+    await component.save();
+    expect(http.patch).not.toHaveBeenCalled();
+
+    http.patch.mockReturnValue(of({ ...existing, residentPlace: 'Milan' }));
+    residentPlace.setValue(' Milan ');
     await component.save();
 
     expect(http.patch).toHaveBeenCalledExactlyOnceWith(patientUrl, {
       ...existing,
-      name: 'Janet',
+      residentPlace: 'Milan',
     });
     expect(http.post).not.toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith(router.url, {
@@ -337,6 +344,8 @@ describe('patient tab forms and API calls', () => {
     relation: 'parent',
     profession: 'teacher',
     phoneNumber: '12345678',
+    residentPlace: 'Rome',
+    livingAddress: 'Via Roma 1',
     whatsappNumber: null,
   };
   const saved = { ...contact, id: 'contact/1', createdAt: '2025-01-01' };
@@ -370,7 +379,11 @@ describe('patient tab forms and API calls', () => {
   it('updates the selected contact and keeps the edit dialog open on failure', async () => {
     const otherContact = { ...saved, id: 'contact/2' };
     const component = getContactsTab([saved, otherContact]);
-    const payload = { ...contact, notes: 'Updated notes' };
+    const payload = {
+      ...contact,
+      residentPlace: 'Milan',
+      livingAddress: 'Via Milano 2',
+    };
     const updatedContact = { ...saved, ...payload };
     component.contactDialog.set({ contact: saved });
     http.patch

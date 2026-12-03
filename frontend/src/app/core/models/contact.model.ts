@@ -7,12 +7,17 @@ export interface ICreateContact {
   phoneNumber: string;
   email: string;
   relation: string;
+  residentPlace: string;
+  livingAddress: string;
   whatsappNumber: string | null;
   fiscalCode: string | null;
   notes: string | null;
 }
 
-export interface IPatientContact extends ICreateContact {
+export interface IPatientContact
+  extends Omit<ICreateContact, 'residentPlace' | 'livingAddress'> {
   id: string;
   createdAt: string;
+  residentPlace: string | null;
+  livingAddress: string | null;
 }

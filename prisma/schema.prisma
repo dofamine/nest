@@ -96,6 +96,8 @@ model PatientContact {
 
   phoneNumber    String? @map("phone_number")
   whatsappNumber String? @map("whatsapp_number")
+  residentPlace  String? @map("resident_place")
+  livingAddress  String? @map("living_address")
   profession     String?
   notes          String?
   fiscalCode     String? @map("fiscal_code")
@@ -216,6 +218,7 @@ model Patient {
   surname         String
   birthday        DateTime @db.Date
   birthPlace      String   @map("birth_place")
+  residentPlace   String?  @map("resident_place")
   residentAddress String   @map("resident_address")
   livingAddress   String   @map("living_address")
   fiscalCode      String   @unique @map("fiscal_code")
