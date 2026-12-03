@@ -7,9 +7,9 @@
   [style]="{ width: '40rem', maxWidth: '95vw' }"
   [visible]="true"
   appendTo="body"
-  header="Add contact"
+  [header]="contact() ? 'Edit contact' : 'Add contact'"
 >
-  <form (ngSubmit)="submit()" [formGroup]="form">
+  <form (ngSubmit)="submitContact()" [formGroup]="form">
     <p class="muted">Fields marked * are required.</p>
     <fieldset [disabled]="saving()">
       @let controls = form.controls;
@@ -185,7 +185,7 @@
       <p-button
         [disabled]="saving() || form.invalid"
         [loading]="saving()"
-        label="Create contact"
+        [label]="contact() ? 'Save changes' : 'Create contact'"
         type="submit"
       />
     </div>

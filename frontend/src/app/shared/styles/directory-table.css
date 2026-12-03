@@ -41,7 +41,7 @@ p-table {
   width: 100%;
   padding-left: 40px;
 }
-.table-toolbar > app-contact-create-dialog,
+.table-toolbar > app-contact-dialog,
 .table-toolbar > .add-school {
   margin-left: auto;
   flex-shrink: 0;

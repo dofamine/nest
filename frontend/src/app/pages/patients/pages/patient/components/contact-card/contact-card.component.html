@@ -1,19 +1,29 @@
 <article class="contact-card">
   <header>
     <h3>{{ contact().name }} {{ contact().surname }}</h3>
-    @if (removable()) {
+    <div class="contact-card-actions">
       <p-button
-        (onClick)="removed.emit()"
-        [ariaLabel]="
-          'Remove ' + contact().name + ' ' + contact().surname + ' from patient'
-        "
+        (onClick)="edited.emit()"
+        [ariaLabel]="'Edit contact ' + contact().name + ' ' + contact().surname"
         [disabled]="disabled()"
         [text]="true"
-        icon="pi pi-trash"
-        severity="danger"
+        icon="pi pi-pencil"
         type="button"
       />
-    }
+      @if (removable()) {
+        <p-button
+          (onClick)="removed.emit()"
+          [ariaLabel]="
+            'Remove ' + contact().name + ' ' + contact().surname + ' from patient'
+          "
+          [disabled]="disabled()"
+          [text]="true"
+          icon="pi pi-trash"
+          severity="danger"
+          type="button"
+        />
+      }
+    </div>
   </header>
   <dl>
     <div>

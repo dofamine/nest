@@ -23,6 +23,19 @@ export class PatientContactsService {
     );
   }
 
+  updateContact(
+    id: string,
+    contactId: string,
+    payload: ICreateContact,
+  ): Promise<IPatientContact> {
+    return firstValueFrom(
+      this.http.patch<IPatientContact>(
+        `${patientResource(id, 'contacts')}/${encodeURIComponent(contactId)}`,
+        payload,
+      ),
+    );
+  }
+
   remove(id: string, contactId: string): Promise<IPatientContact[]> {
     return firstValueFrom(
       this.http.delete<IPatientContact[]>(

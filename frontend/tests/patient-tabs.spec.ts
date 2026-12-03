@@ -10,6 +10,7 @@ import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { IPatientContact } from '../src/app/core/models/contact.model';
 import { PatientModel } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
 import { PatientActivityService } from '../src/app/core/services/patient-activity.service';
@@ -313,20 +314,14 @@ describe('patient tab forms and API calls', () => {
     );
   });
 
-  it('creates and deletes contacts immediately and retains the list on failure', async () => {
-    const contact = {
-      ...details,
-      relation: 'parent',
-      profession: 'teacher',
-      phoneNumber: '12345678',
-      whatsappNumber: null,
-    };
-    const saved = { ...contact, id: 'contact/1', createdAt: '2025-01-01' };
+  function getContactsTab(
+    contacts: IPatientContact[],
+  ): PatientContactsComponent {
     const component = runInInjectionContext(
       injector,
       () =>
         new PatientContactsComponent(
-          routeFor({ contacts: [] }),
+          routeFor({ contacts }),
           new PatientContactsService(http as unknown as HttpClient),
           destroyRef,
           unsavedChanges as unknown as UnsavedChangesService,
@@ -334,14 +329,28 @@ describe('patient tab forms and API calls', () => {
         ),
     );
     component.ngOnInit();
-    component.showAddContactModal.set(true);
+    return component;
+  }
+
+  const contact = {
+    ...details,
+    relation: 'parent',
+    profession: 'teacher',
+    phoneNumber: '12345678',
+    whatsappNumber: null,
+  };
+  const saved = { ...contact, id: 'contact/1', createdAt: '2025-01-01' };
+
+  it('creates and deletes contacts immediately and retains the list on failure', async () => {
+    const component = getContactsTab([]);
+    component.contactDialog.set({});
     http.post.mockReturnValue(of([saved]));
-    await component.addContact(contact);
+    await component.saveContact(contact);
     expect(http.post).toHaveBeenCalledExactlyOnceWith(
       patientUrl + '/contacts',
       contact,
     );
-    expect(component.showAddContactModal()).toBe(false);
+    expect(component.contactDialog()).toBeNull();
     expect(component.contacts()).toEqual([saved]);
 
     http.delete
@@ -356,5 +365,29 @@ describe('patient tab forms and API calls', () => {
     );
     expect(component.contacts()).toEqual([]);
     expect(http.patch).not.toHaveBeenCalled();
+  });
+
+  it('updates the selected contact and keeps the edit dialog open on failure', async () => {
+    const otherContact = { ...saved, id: 'contact/2' };
+    const component = getContactsTab([saved, otherContact]);
+    const payload = { ...contact, notes: 'Updated notes' };
+    const updatedContact = { ...saved, ...payload };
+    component.contactDialog.set({ contact: saved });
+    http.patch
+      .mockReturnValueOnce(throwError(() => new Error('Update failed')))
+      .mockReturnValueOnce(of(updatedContact));
+
+    await component.saveContact(payload);
+    expect(component.contacts()).toEqual([saved, otherContact]);
+    expect(component.contactDialog()).toEqual({ contact: saved });
+    expect(notifications.error).toHaveBeenCalledOnce();
+
+    await component.saveContact(payload);
+    expect(http.patch).toHaveBeenLastCalledWith(
+      patientUrl + '/contacts/contact%2F1',
+      payload,
+    );
+    expect(component.contacts()).toEqual([updatedContact, otherContact]);
+    expect(component.contactDialog()).toBeNull();
   });
 });

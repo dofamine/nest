@@ -15,5 +15,6 @@ export class ContactCardComponent {
   readonly contact = input.required<IPatientContact>();
   readonly removable = input(false);
   readonly disabled = input(false);
+  readonly edited = output<void>();
   readonly removed = output<void>();
 }

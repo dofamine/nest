@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, OnInit, output } from '@angular/core';
 import {
   FormGroup,
   NonNullableFormBuilder,
@@ -18,11 +18,14 @@ import {
   dateRangeValidator,
 } from '../../../../../../shared/forms/validators/dateFormatValidator';
 import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
-import { ICreateContact } from '../../../../../../core/models/contact.model';
-import { TContactForm } from './contact-create-dialog.model';
+import {
+  ICreateContact,
+  IPatientContact,
+} from '../../../../../../core/models/contact.model';
+import { TContactForm } from './contact-dialog.model';
 
 @Component({
-  selector: 'app-contact-create-dialog',
+  selector: 'app-contact-dialog',
   imports: [
     ReactiveFormsModule,
     DialogModule,
@@ -33,11 +36,12 @@ import { TContactForm } from './contact-create-dialog.model';
     PhoneInputComponent,
     ControlErrorPipe,
   ],
-  templateUrl: './contact-create-dialog.component.html',
-  styleUrl: './contact-create-dialog.component.css',
+  templateUrl: './contact-dialog.component.html',
+  styleUrl: './contact-dialog.component.css',
 })
-export class ContactCreateDialogComponent {
+export class ContactDialogComponent implements OnInit {
   // Dialog state and patient page actions.
+  readonly contact = input<IPatientContact>();
   readonly saving = input(false);
   readonly closed = output<void>();
   readonly submitted = output<ICreateContact>();
@@ -49,14 +53,29 @@ export class ContactCreateDialogComponent {
     this.form = this.initializeForm();
   }
 
-  submit(): void {
+  ngOnInit(): void {
+    const contact = this.contact();
+    if (!contact) return;
+
+    this.form.reset({
+      ...contact,
+      birthday: contact.birthday.slice(0, 10),
+      whatsappNumber: contact.whatsappNumber ?? '',
+      fiscalCode: contact.fiscalCode ?? '',
+      notes: contact.notes ?? '',
+    });
+  }
+
+  submitContact(): void {
     if (this.saving()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const values = this.form.getRawValue();
     this.submitted.emit({
       ...values,
-      whatsappNumber: values.whatsappNumber.trim() || values.phoneNumber,
+      whatsappNumber:
+        values.whatsappNumber.trim() ||
+        (this.contact() ? null : values.phoneNumber),
       fiscalCode: values.fiscalCode.trim() || null,
       notes: values.notes.trim() || null,
     });

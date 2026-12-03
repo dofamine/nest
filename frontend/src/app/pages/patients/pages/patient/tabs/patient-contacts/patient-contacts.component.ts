@@ -19,7 +19,7 @@ import { errorMessage } from '../../../../../../core/utils/error-message';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { ContactCardComponent } from '../../components/contact-card/contact-card.component';
-import { ContactCreateDialogComponent } from '../../components/contact-create-dialog/contact-create-dialog.component';
+import { ContactDialogComponent } from '../../components/contact-dialog/contact-dialog.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 
 @Component({
@@ -28,7 +28,7 @@ import { patientId } from '../../../../resolvers/patient-tab.resolvers';
   imports: [
     ButtonModule,
     ContactCardComponent,
-    ContactCreateDialogComponent,
+    ContactDialogComponent,
     UnsavedChangesDirective,
   ],
   templateUrl: './patient-contacts.component.html',
@@ -40,12 +40,12 @@ export class PatientContactsComponent implements OnInit, IUnsavedChangesPage {
   readonly saving = signal(false);
 
   // Contact dialog state.
-  readonly showAddContactModal = signal(false);
-  readonly dialog = viewChild(ContactCreateDialogComponent);
+  readonly contactDialog = signal<{ contact?: IPatientContact } | null>(null);
+  readonly dialog = viewChild(ContactDialogComponent);
 
   constructor(
     private readonly route: ActivatedRoute,
-    private readonly api: PatientContactsService,
+    private readonly patientContactsService: PatientContactsService,
     private readonly destroyRef: DestroyRef,
     private readonly unsavedChanges: UnsavedChangesService,
     private readonly notifications: NotificationService,
@@ -59,30 +59,52 @@ export class PatientContactsComponent implements OnInit, IUnsavedChangesPage {
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) => {
-        this.showAddContactModal.set(false);
+        this.contactDialog.set(null);
         this.contacts.set(data['contacts'] as IPatientContact[]);
       });
   }
 
-  async addContact(payload: ICreateContact): Promise<void> {
+  async saveContact(payload: ICreateContact): Promise<void> {
+    const dialog = this.contactDialog();
+    if (!dialog) return;
+
     const id = patientId(this.route.snapshot);
+    const contactId = dialog.contact?.id;
     const saved = await this.saveContacts(
-      () => this.api.create(id, payload),
-      'Contact added.',
+      () =>
+        contactId
+          ? this.updateContact(id, contactId, payload)
+          : this.patientContactsService.create(id, payload),
+      contactId ? 'Contact updated.' : 'Contact added.',
     );
-    if (saved) this.showAddContactModal.set(false);
+    if (saved) this.contactDialog.set(null);
   }
 
   async removeContact(contactId: string): Promise<void> {
     const id = patientId(this.route.snapshot);
     await this.saveContacts(
-      () => this.api.remove(id, contactId),
+      () => this.patientContactsService.remove(id, contactId),
       'Contact removed.',
     );
   }
 
   canLeave(): boolean | Promise<boolean> {
     return this.unsavedChanges.canLeave(this.hasUnsavedChanges, this.saving());
+  }
+
+  private async updateContact(
+    id: string,
+    contactId: string,
+    payload: ICreateContact,
+  ): Promise<IPatientContact[]> {
+    const updatedContact = await this.patientContactsService.updateContact(
+      id,
+      contactId,
+      payload,
+    );
+    return this.contacts().map((contact) =>
+      contact.id === updatedContact.id ? updatedContact : contact,
+    );
   }
 
   private async saveContacts(
