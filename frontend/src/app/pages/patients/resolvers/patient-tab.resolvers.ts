@@ -20,6 +20,8 @@ import { IPatientContact } from '../../../core/models/contact.model';
 import { PatientModel } from '../../../core/models/patient.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { errorMessage } from '../../../core/utils/error-message';
+import { IPatientNotePage } from '../../../core/models/patient-note.model';
+import { PatientNoteService } from '../../../core/services/patient-note.service';
 
 function resolveTab<T>(request: Promise<T>): Promise<T | RedirectCommand> {
   const router = inject(Router);
@@ -65,3 +67,6 @@ export const contactsResolver: ResolveFn<IPatientContact[]> = (route) =>
 
 export const documentsResolver: ResolveFn<IDocument[] | null> = (route) =>
   inject(DocumentService).getDocuments(patientId(route)).catch(() => null);
+
+export const notesResolver: ResolveFn<IPatientNotePage | null> = (route) =>
+  inject(PatientNoteService).getNotes(patientId(route)).catch(() => null);

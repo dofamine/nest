@@ -35,6 +35,10 @@
              tooltipPosition="top" value="documents">
         Documents
       </p-tab>
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Diario Clinico' : ''"
+             tooltipPosition="top" value="diary">
+        Diario Clinico
+      </p-tab>
     </p-tablist>
     <p-tabpanels>
       <p-tabpanel [value]="activeTab()">

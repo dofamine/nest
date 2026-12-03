@@ -6,6 +6,7 @@ import {
   careResolver,
   contactsResolver,
   documentsResolver,
+  notesResolver,
   patientId,
   personalInfoResolver,
 } from './resolvers/patient-tab.resolvers';
@@ -97,6 +98,17 @@ export const patientsRoutes: Routes = [
             (m) => m.PatientContactsComponent,
           ),
         resolve: { contacts: contactsResolver },
+        canDeactivate: [unsavedChangesGuard],
+        runGuardsAndResolvers: patientChanged,
+      },
+      {
+        path: 'diary',
+        title: 'Diario Clinico · Logo Portal',
+        loadComponent: () =>
+          import('./pages/patient/tabs/patient-diary/patient-diary.component').then(
+            (m) => m.PatientDiaryComponent,
+          ),
+        resolve: { notes: notesResolver },
         canDeactivate: [unsavedChangesGuard],
         runGuardsAndResolvers: patientChanged,
       },

@@ -10,10 +10,13 @@ import { Module } from '@nestjs/common';
 import { PatientController } from './personal-info/patient.controller.js';
 import { PatientService } from './personal-info/patient.service.js';
 import { S3StorageModule } from '../../core/configs/s3/s3-storage.module.js';
+import { PatientNoteController } from './notes/patient-note.controller.js';
+import { PatientNoteService } from './notes/patient-note.service.js';
 
 @Module({
   imports: [S3StorageModule],
   controllers: [
+    PatientNoteController,
     PatientFileController,
     PatientContactController,
     PatientCareController,
@@ -21,6 +24,7 @@ import { S3StorageModule } from '../../core/configs/s3/s3-storage.module.js';
     PatientController,
   ],
   providers: [
+    PatientNoteService,
     PatientFileService,
     PatientContactService,
     PatientCareService,

@@ -59,6 +59,7 @@ describe('patient routing', () => {
       'activity',
       'documents',
       'contacts',
+      'diary',
     ]);
     for (const tab of tabs) {
       expect(tab.resolve).toBeDefined();

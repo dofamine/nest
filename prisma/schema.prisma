@@ -37,6 +37,7 @@ model User {
   role               Role                @default(therapist)
   patients           Patient[]
   uploadedFiles      PatientFile[]
+  clinicalNotes      PatientNote[]
 
   @@map("users")
 }
@@ -222,6 +223,7 @@ model Patient {
   email          String?
   contacts       PatientContact[]
   files          PatientFile[]
+  clinicalNotes  PatientNote[]
   activity       PatientActivity?
   care           PatientCare?
   notes          String?
@@ -236,6 +238,24 @@ model Patient {
   userId    String
 
   @@map("patient")
+}
+
+model PatientNote {
+  id            String   @id @default(cuid())
+  header        String
+  content       String
+  therapyDate   DateTime @map("therapy_date") @db.Date
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  createdByName String   @map("created_by_name")
+  createdById   String?  @map("created_by_id")
+  patientId     String   @map("patient_id")
+
+  createdBy User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, therapyDate(sort: Desc), id(sort: Desc)])
+  @@index([createdById])
+  @@map("patient_note")
 }
 
 enum ETreatment {
