@@ -41,11 +41,13 @@ const matchingPasswords: ValidatorFn = (form) =>
   form.get('password')?.value === form.get('confirmPassword')?.value
     ? null
     : { passwordMismatch: true };
+import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-auth-page',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     RouterLink,
     ButtonModule,
     CardModule,

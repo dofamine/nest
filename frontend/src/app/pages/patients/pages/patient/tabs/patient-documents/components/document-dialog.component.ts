@@ -1,4 +1,11 @@
-import { Component, computed, input, OnInit, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -23,11 +30,15 @@ interface IDocumentForm {
   name: FormControl<string>;
   files: FormControl<File[]>;
 }
+import { ScrollToInvalidDirective } from '../../../../../../../shared/directives/scroll-to-invalid.directive';
+import { ControlErrorPipe } from '../../../../../../../shared/pipes/control-error.pipe';
 
 @Component({
   selector: 'app-document-dialog',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
+    ControlErrorPipe,
     BadgeModule,
     ButtonModule,
     DialogModule,
@@ -49,6 +60,7 @@ export class DocumentDialogComponent implements OnInit {
 
   // Local form and dialog presentation.
   readonly form = this.initializeDocumentForm();
+  readonly uploadSelectionError = signal('');
   readonly hasUploadAttempts = computed(() => this.uploadStates().size > 0);
   readonly fileExtension = computed(() => this.getFilenameExtension());
   readonly title = computed(
@@ -85,6 +97,7 @@ export class DocumentDialogComponent implements OnInit {
   }
 
   selectFiles(files: File[]): void {
+    this.uploadSelectionError.set('');
     this.form.controls.files.setValue([...files]);
   }
 
@@ -97,15 +110,17 @@ export class DocumentDialogComponent implements OnInit {
   }
 
   submitDocumentAction(): void {
-    if (this.savingDocumentChanges() || this.form.invalid) return;
+    if (this.savingDocumentChanges()) return;
+
+    this.form.markAllAsTouched();
     const { name } = this.form.getRawValue();
     const { action } = this.dialogPayload();
+    if (this.form.invalid) return;
 
     switch (action) {
       case 'upload':
-        return this.submitFiles(this.pendingFiles());
       case 'replace':
-        return this.submitFiles(this.pendingFiles());
+        return this.submitPendingFiles();
       case 'update':
         return this.submitted.emit({
           action,
@@ -124,7 +139,21 @@ export class DocumentDialogComponent implements OnInit {
     )
       return;
 
+    this.uploadSelectionError.set('');
     this.submitFiles([file]);
+  }
+
+  private submitPendingFiles(): void {
+    const files = this.pendingFiles();
+    if (!files.length) {
+      this.uploadSelectionError.set(
+        'Choose a new file or retry a failed upload.',
+      );
+      return;
+    }
+
+    this.uploadSelectionError.set('');
+    this.submitFiles(files);
   }
 
   private submitFiles(files: File[]): void {

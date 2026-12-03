@@ -22,11 +22,13 @@ import {
   USER_ROLE_OPTIONS,
 } from './config';
 import type { IUserActionRequest, IUserRoleForm } from './user-action.model';
+import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-user-actions-menu',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     ButtonModule,
     DialogModule,
     RowActionsMenuComponent,
@@ -69,7 +71,10 @@ export class UserActionsMenuComponent {
 
   onConfirmAction(): void {
     const action = this.activeActionType();
-    if (!action || this.roleForm.invalid) return;
+    if (!action || this.disabled()) return;
+
+    this.roleForm.markAllAsTouched();
+    if (this.roleForm.invalid) return;
     this.action.emit({
       action,
       payload:

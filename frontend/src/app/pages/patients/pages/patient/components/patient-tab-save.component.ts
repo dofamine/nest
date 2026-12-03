@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
@@ -6,12 +6,11 @@ import { ButtonModule } from 'primeng/button';
   imports: [ButtonModule],
   template: `
     <p-button
-      (onClick)="save.emit()"
-      [disabled]="disabled()"
+      [disabled]="saving() || disabled()"
       [label]="label()"
       [loading]="saving()"
       icon="pi pi-save"
-      type="button"
+      type="submit"
     />
   `,
   styles: `
@@ -25,6 +24,5 @@ import { ButtonModule } from 'primeng/button';
 export class PatientTabSaveComponent {
   readonly label = input('Save changes');
   readonly saving = input.required<boolean>();
-  readonly disabled = input.required<boolean>();
-  readonly save = output<void>();
+  readonly disabled = input(false);
 }

@@ -32,12 +32,14 @@ import { PatientSchoolComponent } from '../../components/patient-school/patient-
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
+import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-patient-activity',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     InputTextModule,
     SelectModule,
     DateInputComponent,

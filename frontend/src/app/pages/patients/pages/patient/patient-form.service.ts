@@ -13,10 +13,6 @@ export class PatientFormService {
     private readonly notifications: NotificationService,
   ) {}
 
-  canSave(form: AbstractControl): boolean {
-    return form.dirty && form.valid && !this.saving();
-  }
-
   canLeave(form: AbstractControl, busy = false): boolean | Promise<boolean> {
     return this.unsavedChanges.canLeave(form.dirty, this.saving() || busy);
   }
@@ -27,7 +23,10 @@ export class PatientFormService {
     apply: (result: T) => void,
     message = 'Patient changes saved.',
   ): Promise<T | undefined> {
-    if (!this.canSave(form)) return undefined;
+    if (this.saving()) return undefined;
+
+    form.markAllAsTouched();
+    if (!form.valid) return undefined;
 
     this.saving.set(true);
     try {

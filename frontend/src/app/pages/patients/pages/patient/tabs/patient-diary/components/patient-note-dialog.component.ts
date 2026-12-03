@@ -17,6 +17,7 @@ import { createRequiredTextControl } from '../../../../../../../shared/forms/req
 import { dateFormatValidator } from '../../../../../../../shared/forms/validators/dateFormatValidator';
 import { ControlErrorPipe } from '../../../../../../../shared/pipes/control-error.pipe';
 import { TNoteDialog } from '../patient-diary.model';
+import { ScrollToInvalidDirective } from '../../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-patient-note-dialog',
@@ -26,6 +27,7 @@ import { TNoteDialog } from '../patient-diary.model';
     InputTextModule,
     TextareaModule,
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     DateInputComponent,
     ControlErrorPipe,
   ],

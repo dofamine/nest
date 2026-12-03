@@ -17,7 +17,7 @@
       <p-button (onClick)="confirmed.emit()" [disabled]="saving()" [loading]="saving()" label="Yes" severity="danger" />
     </div>
   } @else {
-    <form (ngSubmit)="submitNote()" [formGroup]="form">
+    <form appScrollToInvalid (ngSubmit)="submitNote()" [formGroup]="form">
       <fieldset [disabled]="saving()">
         @let controls = form.controls;
         <div class="field">
@@ -50,7 +50,7 @@
       </fieldset>
       <div class="actions">
         <p-button (onClick)="closed.emit()" [disabled]="saving()" label="Cancel" [text]="true" type="button" />
-        <p-button [disabled]="saving() || form.invalid" [loading]="saving()"
+        <p-button [disabled]="saving()" [loading]="saving()"
                   [label]="dialog.mode === 'create' ? 'Create' : 'Save changes'" type="submit" />
       </div>
     </form>

@@ -32,11 +32,13 @@ interface ISchoolForm {
   email: FormControl<string>;
   notes: FormControl<string>;
 }
+import { ScrollToInvalidDirective } from '../../directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-school-form',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     ButtonModule,
     InputTextModule,
     TextareaModule,
@@ -86,7 +88,7 @@ export class SchoolFormComponent implements OnChanges {
   }
 
   submit(): void {
-    if (this.saving() || (this.school() && this.form.pristine)) return;
+    if (this.saving()) return;
 
     this.form.markAllAsTouched();
     const values = this.form.getRawValue();

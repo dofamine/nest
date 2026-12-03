@@ -13,8 +13,9 @@
   [visible]="!!activeActionType()"
 >
   <p class="dialog-description">{{ user().email }}</p>
+  <form appScrollToInvalid (ngSubmit)="onConfirmAction()" [formGroup]="roleForm">
   @if (activeActionType() === 'changeRole') {
-    <div [formGroup]="roleForm" class="form-field">
+    <div class="form-field">
       <label [for]="'user-role-' + user().email">Role</label>
       <p-select
         [fluid]="true"
@@ -35,11 +36,14 @@
       [text]="true"
       label="Cancel"
       severity="secondary"
+      type="button"
     />
     <p-button
-      (onClick)="onConfirmAction()"
+      [disabled]="disabled()"
       [label]="actionLabel()"
       [severity]="activeActionType() === 'deleteInvitation' || activeActionType() === 'deleteUser' ? 'danger' : 'primary'"
+      type="submit"
     />
   </div>
+  </form>
 </p-dialog>

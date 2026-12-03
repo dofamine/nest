@@ -10,11 +10,13 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
+import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-invite-user',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     ButtonModule,
     DialogModule,
     InputTextModule,
@@ -38,13 +40,15 @@ export class InviteUserComponent {
   }
 
   openInvite(): void {
-    if (this.disabled()) return;
+    if (this.disabled() || this.loading()) return;
     this.form.reset();
     this.visible.set(true);
   }
 
   submit(): void {
-    if (this.disabled()) return;
+    if (this.disabled() || this.loading()) return;
+
+    this.form.markAllAsTouched();
     if (this.form.invalid) return;
     this.invited.emit(this.form.controls.email.value.trim().toLowerCase());
     this.visible.set(false);

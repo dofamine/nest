@@ -1,6 +1,6 @@
 <p-button
   (onClick)="openInvite()"
-  [disabled]="disabled()"
+  [disabled]="disabled() || loading()"
   [loading]="loading()"
   label="Invite user"
   styleClass="invite-button"
@@ -18,12 +18,12 @@
     Invite a colleague to join as a therapist. The invitation link is valid for
     seven days.
   </p>
-  <form (ngSubmit)="submit()" [formGroup]="form">
+  <form appScrollToInvalid (ngSubmit)="submit()" [formGroup]="form">
     <div class="form-field">
       <label for="invite-email">Email address</label
       ><input
       [fluid]="true"
-      [invalid]="form.controls.email.invalid && form.controls.email.dirty"
+      [invalid]="form.controls.email.invalid && (form.controls.email.touched || form.controls.email.dirty)"
       autocomplete="email"
       formControlName="email"
       id="invite-email"
@@ -32,7 +32,7 @@
       type="email"
     />
     </div>
-    @if (form.invalid && form.dirty) {
+    @if (form.invalid && (form.touched || form.dirty)) {
       <p-message severity="error" size="small" variant="simple"
       >Enter a valid email address.
       </p-message>
@@ -45,6 +45,8 @@
         severity="secondary"
       />
       <p-button
+        [disabled]="disabled() || loading()"
+        [loading]="loading()"
         icon="pi pi-send"
         label="Send"
         type="submit"

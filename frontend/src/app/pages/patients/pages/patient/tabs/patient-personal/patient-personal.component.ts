@@ -27,12 +27,14 @@ import { UnsavedChangesDirective } from '../../../../../../shared/directives/uns
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
 import type { IPatientPersonalInfoRouteData } from '../../../../resolvers/patient-tab.resolvers';
+import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-patient-personal',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     InputTextModule,
     TextareaModule,
     ControlErrorPipe,

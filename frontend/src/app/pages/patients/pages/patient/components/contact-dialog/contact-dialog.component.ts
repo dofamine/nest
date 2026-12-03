@@ -23,11 +23,13 @@ import {
   IPatientContact,
 } from '../../../../../../core/models/contact.model';
 import { TContactForm } from './contact-dialog.model';
+import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-contact-dialog',
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     DialogModule,
     ButtonModule,
     InputTextModule,

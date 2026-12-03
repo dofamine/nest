@@ -5,15 +5,17 @@
           [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
           [visible]="true">
   @let state = dialogPayload();
-  <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" class="document-form">
+  <form appScrollToInvalid (ngSubmit)="submitDocumentAction()" [formGroup]="form" class="document-form">
     @if (state.action !== 'upload') {
       <p>{{ state.doc.originalFileName }}</p>
     }
     @if (state.action === 'upload' || state.action === 'replace') {
+      @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
       <p-fileupload
         (onClear)="selectFiles([])"
         (onRemove)="removeFile($event.file)"
         (onSelect)="selectFiles($event.currentFiles)"
+        [attr.data-invalid-field]="missingFiles || uploadSelectionError() ? '' : null"
         [disabled]="savingDocumentChanges()"
         [maxFileSize]="50 * 1024 * 1024"
         [multiple]="state.action === 'upload'"
@@ -52,13 +54,24 @@
           }
         </ng-template>
       </p-fileupload>
+      @if (missingFiles || uploadSelectionError()) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ missingFiles ? 'Choose a file to continue.' : uploadSelectionError() }}
+        </p-message>
+      }
     }
     @if (state.action === 'update') {
+      @let name = form.controls.name;
+      @let nameError = name.touched || name.dirty ? (name.errors | controlError) : '';
       <label for="document-name">Filename</label>
       <div class="filename-input">
-        <input [maxLength]="255 - fileExtension().length" formControlName="name" id="document-name" pInputText />
+        <input [invalid]="!!nameError" [maxLength]="255 - fileExtension().length"
+               formControlName="name" id="document-name" pInputText />
         <span>{{ fileExtension() }}</span>
       </div>
+      @if (nameError) {
+        <p-message severity="error" size="small" variant="simple">{{ nameError }}</p-message>
+      }
     }
     @if (state.action === 'restore') {
       <p>Cancel scheduled deletion and restore this document?</p>
@@ -72,7 +85,7 @@
                 [label]="hasUploadAttempts() ? 'Close' : 'Cancel'"
                 [text]="true" />
       <p-button
-        [disabled]="savingDocumentChanges() || form.invalid || ((state.action === 'upload' || state.action === 'replace') && !pendingFiles().length)"
+        [disabled]="savingDocumentChanges()"
         [label]="title()" [loading]="savingDocumentChanges()"
         [severity]="state.action === 'delete' ? 'danger' : 'primary'"
         type="submit" />

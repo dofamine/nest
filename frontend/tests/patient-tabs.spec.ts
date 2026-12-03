@@ -102,9 +102,11 @@ describe('patient tab forms and API calls', () => {
 
   it('blocks an invalid create, then creates from personal info and navigates to the saved patient', async () => {
     const { component, router } = personal('', null);
-    component.form.markAsDirty();
+    expect(component.form.controls.residentPlace.touched).toBe(false);
     await component.save();
     expect(http.post).not.toHaveBeenCalled();
+    expect(component.form.controls.residentPlace.touched).toBe(true);
+    expect(component.form.pristine).toBe(true);
 
     const phoneNumber = '39-3331234567';
     const payload = { ...details, phoneNumber, whatsappNumber: phoneNumber };

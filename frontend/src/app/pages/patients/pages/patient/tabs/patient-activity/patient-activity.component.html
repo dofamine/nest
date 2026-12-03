@@ -1,6 +1,6 @@
+<form (ngSubmit)="$event.target === $event.currentTarget && save()" [formGroup]="form" appScrollToInvalid>
 <fieldset class="patient-tab-fields" [disabled]="patientForm.saving() || schoolBusy()" [appUnsavedChanges]="form.dirty">
 <p class="muted">Fields marked * are required.</p>
-<form [formGroup]="form">
   @let controls = form.controls;
 
   <div class="patient-fields">
@@ -84,19 +84,22 @@
       </div>
     }
   </div>
-</form>
 
 @if (form.controls.activity.value === EActivity.student) {
+  @let school = controls.student.controls.schoolId;
+  @let schoolInvalid = school.invalid && school.touched;
   <app-patient-school
     (changed)="updateSchool($event)"
     (loading)="schoolBusy.set($event)"
-    [selectedSchoolId]="form.controls.student.controls.schoolId.value"
+    [attr.data-invalid-field]="schoolInvalid ? '' : null"
+    [invalid]="schoolInvalid"
+    [selectedSchoolId]="school.value"
     class="activity-school"
   />
 }
 </fieldset>
 <app-patient-tab-save
-  (save)="save()"
   [saving]="patientForm.saving()"
-  [disabled]="!patientForm.canSave(form) || schoolBusy()"
+  [disabled]="schoolBusy()"
 />
+</form>

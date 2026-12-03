@@ -1,6 +1,6 @@
+<form (ngSubmit)="save()" [formGroup]="form" appScrollToInvalid>
 <fieldset class="patient-tab-fields" [disabled]="patientForm.saving()" [appUnsavedChanges]="form.dirty">
 <p class="muted">Optional information</p>
-<form [formGroup]="form">
   @let controls = form.controls;
   <div class="patient-fields">
     <div class="patient-field">
@@ -49,10 +49,8 @@
       <small class="field-error" id="patient-error-treatmentNotes" role="alert">{{ treatmentNotesError }}</small>
     }
   </div>
-</form>
 </fieldset>
 <app-patient-tab-save
-  (save)="save()"
   [saving]="patientForm.saving()"
-  [disabled]="!patientForm.canSave(form)"
 />
+</form>

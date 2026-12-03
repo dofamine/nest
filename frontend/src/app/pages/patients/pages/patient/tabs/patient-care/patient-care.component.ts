@@ -33,12 +33,14 @@ import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { MAX_TREATMENT_GROUPS } from '../../../../config';
+import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-patient-care',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
     ReactiveFormsModule,
+    ScrollToInvalidDirective,
     TextareaModule,
     DateInputComponent,
     ControlErrorPipe,

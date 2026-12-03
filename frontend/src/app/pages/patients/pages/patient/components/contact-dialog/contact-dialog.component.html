@@ -9,7 +9,7 @@
   appendTo="body"
   [header]="contact() ? 'Edit contact' : 'Add contact'"
 >
-  <form (ngSubmit)="submitContact()" [formGroup]="form">
+  <form appScrollToInvalid (ngSubmit)="submitContact()" [formGroup]="form">
     <p class="muted">Fields marked * are required.</p>
     <fieldset [disabled]="saving()">
       @let controls = form.controls;
@@ -203,7 +203,7 @@
         type="button"
       />
       <p-button
-        [disabled]="saving() || form.invalid"
+        [disabled]="saving()"
         [loading]="saving()"
         [label]="contact() ? 'Save changes' : 'Create contact'"
         type="submit"

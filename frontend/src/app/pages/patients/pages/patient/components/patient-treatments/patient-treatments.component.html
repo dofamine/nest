@@ -64,7 +64,7 @@
   }
 
   @if (treatments().errors?.['duplicateTreatment']) {
-    <p class="field-error" role="alert">
+    <p class="field-error" role="alert" data-invalid-field tabindex="-1">
       Each treatment group must have a unique combination of treatments and
       frequency.
     </p>

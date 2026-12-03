@@ -32,6 +32,7 @@ import { SchoolDialogComponent } from '../../../../../../shared/components/schoo
 export class PatientSchoolComponent implements OnInit {
   // Draft selection owned by the patient form.
   readonly selectedSchoolId = input<string | null>(null);
+  readonly invalid = input(false);
 
   readonly changed = output<string | null>();
   readonly loading = output<boolean>();

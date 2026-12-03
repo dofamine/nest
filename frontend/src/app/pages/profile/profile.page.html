@@ -44,7 +44,7 @@
         </div>
       }
     </dl>
-    <form (ngSubmit)="saveChanges()" [formGroup]="form" aria-label="Edit profile">
+    <form appScrollToInvalid (ngSubmit)="saveChanges()" [formGroup]="form" aria-label="Edit profile">
       <fieldset [disabled]="saving()">
         <legend class="sr-only">Profile details</legend>
         <div class="profile-fields">
@@ -59,6 +59,7 @@
           >{{ field.label }}</span
           >
               <p-inplace
+                [attr.data-invalid-field]="validationError ? '' : null"
                 [autofocus]="true"
                 [disabled]="saving()"
                 [pt]="{ display: { 'aria-labelledby': 'label-' + field.key } }"
@@ -140,7 +141,7 @@
       </fieldset>
       <div class="profile-actions">
         <p-button
-          [disabled]="saving() || !form.dirty || form.invalid"
+          [disabled]="saving()"
           [loading]="saving()"
           icon="pi pi-save"
           label="Save changes"
